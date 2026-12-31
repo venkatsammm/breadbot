@@ -52,6 +52,12 @@ Base path: `/v1`. Timestamps are UTC.
 - `GET /v1/research/correlations`
 - `GET /v1/research/validation`
 
+## Combined briefing
+
+- `GET /v1/briefing?location_id=chennai`
+
+The briefing uses modern meteorological values for the operational outlook and calculated Vedic astronomy as research context.
+
 ## Predictions, models, assistant
 
 - `POST /v1/predictions/run?location_id=chennai`

@@ -18,6 +18,7 @@ type Prediction = {
     rule_matches: Array<{ rule_id: string }>;
   };
   official_alert: { disclaimer: string };
+  combined_briefing?: { combined: { summary: string }; disclaimer: string };
   disclaimer: string;
 };
 
@@ -52,6 +53,17 @@ export default function PredictionsPage() {
         <Metric label="Astro model" value={data.experimental_astro_model.validated ? "Validated" : "Unvalidated"} hint="Experimental only" />
         <Metric label="Rule matches" value={String(data.experimental_astro_model.rule_matches.length)} />
       </div>
+      {data.combined_briefing ? (
+        <div className="panel p-5">
+          <div className="flex flex-wrap gap-2">
+            <span className="badge badge-weather">Modern meteorology</span>
+            <span className="badge badge-astro">Vedic astronomy</span>
+          </div>
+          <h3 className="mt-3 font-medium">Combined outlook</h3>
+          <p className="mt-3 text-sm leading-6">{data.combined_briefing.combined.summary}</p>
+          <p className="mt-3 text-sm text-[var(--muted)]">{data.combined_briefing.disclaimer}</p>
+        </div>
+      ) : null}
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="panel p-5">
           <span className="badge badge-weather">Weather model</span>
