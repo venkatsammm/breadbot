@@ -84,7 +84,7 @@ export default function ReportsPage() {
       <div className="panel p-5">
         <h3 className="font-medium">What this release measures</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[var(--muted)]">
-          <li>Swiss Ephemeris positions, validated against NASA/JPL Horizons for the Sun and Moon.</li>
+          <li>Astronomy Engine positions, with tropical longitudes checked against NASA/JPL Horizons for the Sun and Moon.</li>
           <li>Lahiri and other configurable ayanamsha values, stored separately from raw tropical longitudes.</li>
           <li>Panchanga variables: tithi, vara, nakshatra, pada, yoga, and karana.</li>
           <li>Historical rainfall from Open-Meteo or NASA POWER, with source metadata on every response.</li>

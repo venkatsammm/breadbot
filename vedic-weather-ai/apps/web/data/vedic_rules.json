@@ -1,0 +1,72 @@
+[
+  {
+    "rule_id": "VW-LUNAR-01",
+    "source": "Research hypothesis registry; pending expert review",
+    "original_text": null,
+    "translation": "New-moon and full-moon windows are tested as candidate markers of rainfall-frequency shifts.",
+    "interpretation": "Lunar phase is treated as a structured astronomical variable. Any association with rainfall must be measured against meteorological baselines.",
+    "conditions": {"feature": "lunar_phase_bucket", "values": ["new_moon", "full_moon"]},
+    "geographic_applicability": "global",
+    "expected_weather_variable": "daily_precipitation",
+    "expected_time_window": "same_utc_day",
+    "confidence_classification": "untested_hypothesis",
+    "expert_reviewer": null,
+    "version": "0.1.0"
+  },
+  {
+    "rule_id": "VW-NAK-01",
+    "source": "Indian monsoon nakshatra lore; configurable research encoding",
+    "original_text": null,
+    "translation": "Moon transit through Ardra, Punarvasu, and Pushya is recorded as a monsoon-season research flag.",
+    "interpretation": "These nakshatras appear in traditional monsoon calendars. The platform stores the classification separately from weather outcomes so the claim can be tested.",
+    "conditions": {"feature": "moon_nakshatra", "values": ["Ardra", "Punarvasu", "Pushya"], "season": "indian_monsoon"},
+    "geographic_applicability": "india",
+    "expected_weather_variable": "daily_precipitation",
+    "expected_time_window": "same_utc_day",
+    "confidence_classification": "untested_hypothesis",
+    "expert_reviewer": null,
+    "version": "0.1.0"
+  },
+  {
+    "rule_id": "VW-CONJ-01",
+    "source": "Configurable conjunction research rule",
+    "original_text": null,
+    "translation": "A Jupiter-Saturn conjunction within the configured orb is flagged for seasonal rainfall-anomaly tests.",
+    "interpretation": "Conjunctions are geometric events. They are not treated as a proven meteorological mechanism.",
+    "conditions": {"feature": "jupiter_saturn_separation_deg", "operator": "<", "threshold_config": "conjunction_orb_deg"},
+    "geographic_applicability": "global",
+    "expected_weather_variable": "rainfall_anomaly",
+    "expected_time_window": "calendar_month",
+    "confidence_classification": "untested_hypothesis",
+    "expert_reviewer": null,
+    "version": "0.1.0"
+  },
+  {
+    "rule_id": "VW-ASPECT-01",
+    "source": "Traditional graha drishti encoding for research",
+    "original_text": null,
+    "translation": "Mars, Jupiter, and Saturn special aspects are stored as categorical features for atmospheric-variable tests.",
+    "interpretation": "Sign-based aspects are an interpretive system. Degree-based separations are stored independently so other orbs can be tested later.",
+    "conditions": {"feature": "traditional_aspect_count", "planets": ["Mars", "Jupiter", "Saturn"]},
+    "geographic_applicability": "global",
+    "expected_weather_variable": "pressure_or_rainfall",
+    "expected_time_window": "same_utc_day",
+    "confidence_classification": "untested_hypothesis",
+    "expert_reviewer": null,
+    "version": "0.1.0"
+  },
+  {
+    "rule_id": "VW-DECL-01",
+    "source": "Declination research variable",
+    "original_text": null,
+    "translation": "Lunar declination extremes are tested against regional rainfall and temperature anomalies.",
+    "interpretation": "Declination is a physical astronomical coordinate. Using it as a weather predictor remains an experimental hypothesis.",
+    "conditions": {"feature": "moon_declination_abs_deg", "operator": ">=", "value": 18.0},
+    "geographic_applicability": "global",
+    "expected_weather_variable": "rainfall_or_temperature_anomaly",
+    "expected_time_window": "same_utc_day",
+    "confidence_classification": "untested_hypothesis",
+    "expert_reviewer": null,
+    "version": "0.1.0"
+  }
+]
