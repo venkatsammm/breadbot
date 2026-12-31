@@ -1,5 +1,16 @@
 # Python
-__pychache__/
-
-# Environments
+__pycache__/
+*.pyc
+.pytest_cache/
 bb-env/
+
+# Node
+node_modules/
+.next/
+out/
+
+# Local platform state
+vedic-weather-ai/backend/data/vedic_weather.sqlite3
+vedic-weather-ai/backend/data/cache/
+.env
+.env.local
