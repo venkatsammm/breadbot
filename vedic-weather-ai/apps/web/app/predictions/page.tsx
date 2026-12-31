@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiPost } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
 import { ErrorBox, Loading, Metric } from "@/components/Status";
 
@@ -24,12 +24,17 @@ type Prediction = {
 export default function PredictionsPage() {
   const { locationId } = useLocationState();
   const [data, setData] = useState<Prediction | null>(null);
+  const [history, setHistory] = useState<Prediction[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     setData(null);
     apiPost<Prediction>(`/v1/predictions/run?location_id=${locationId}`, {})
-      .then(setData)
+      .then((payload) => {
+        setData(payload);
+        return apiGet<{ predictions: Prediction[] }>("/v1/predictions");
+      })
+      .then((payload) => setHistory(payload.predictions))
       .catch((err: Error) => setError(err.message));
   }, [locationId]);
 
@@ -63,6 +68,14 @@ export default function PredictionsPage() {
       <div className="panel p-5 text-sm text-[var(--muted)]">
         <p>{data.official_alert.disclaimer}</p>
         <p className="mt-2">{data.disclaimer}</p>
+      </div>
+      <div className="panel p-5">
+        <h3 className="font-medium">Saved predictions</h3>
+        <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
+          {history.map((item) => (
+            <li key={item.prediction_id}>{item.prediction_id} · {item.location.name} · {item.issued_at_utc}</li>
+          ))}
+        </ul>
       </div>
     </div>
   );

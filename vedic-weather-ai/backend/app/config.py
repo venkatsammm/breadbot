@@ -7,7 +7,7 @@ DB_PATH = DATA_DIR / "vedic_weather.sqlite3"
 CACHE_DIR = DATA_DIR / "cache"
 
 APP_NAME = "Vedic Weather AI"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 API_PREFIX = "/v1"
 
 DEFAULT_AYANAMSHA = "lahiri"

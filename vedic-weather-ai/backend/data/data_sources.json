@@ -1,0 +1,13 @@
+[
+  {"id": "swiss-ephemeris", "provider": "Swiss Ephemeris", "dataset": "planetary positions", "license": "AGPL or professional license", "coverage": "global"},
+  {"id": "jpl-horizons", "provider": "NASA/JPL Horizons", "dataset": "validation ephemerides", "license": "NASA public data", "coverage": "solar system"},
+  {"id": "open-meteo", "provider": "Open-Meteo", "dataset": "forecast and historical weather", "license": "Open-Meteo terms", "coverage": "global"},
+  {"id": "met-norway", "provider": "MET Norway", "dataset": "locationforecast 2.0", "license": "NLOD / CC BY 4.0", "coverage": "global"},
+  {"id": "nasa-power", "provider": "NASA POWER", "dataset": "daily meteorology", "license": "NASA public data", "coverage": "global"},
+  {"id": "nasa-gibs", "provider": "NASA GIBS", "dataset": "satellite imagery", "license": "NASA public data", "coverage": "global"},
+  {"id": "gdacs", "provider": "GDACS", "dataset": "tropical cyclone events", "license": "GDACS terms", "coverage": "global"},
+  {"id": "nhc", "provider": "NOAA NHC", "dataset": "CurrentStorms", "license": "US public domain", "coverage": "Atlantic and East Pacific"},
+  {"id": "nws", "provider": "NOAA NWS", "dataset": "active alerts", "license": "US public domain", "coverage": "United States"},
+  {"id": "imd", "provider": "India Meteorological Department", "dataset": "official Indian warnings", "license": "IMD terms", "coverage": "India", "access": "official portal; no unauthenticated bulletin API used"},
+  {"id": "sachet", "provider": "NDMA SACHET", "dataset": "disaster alerts", "license": "NDMA terms", "coverage": "India", "access": "official portal"}
+]

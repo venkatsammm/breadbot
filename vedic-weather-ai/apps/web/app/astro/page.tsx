@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiPost } from "@/lib/api";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { apiGet, apiPost } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
 import { ErrorBox, Loading } from "@/components/Status";
 
@@ -37,6 +38,7 @@ type AstroPayload = {
 export default function AstroPage() {
   const { location } = useLocationState();
   const [data, setData] = useState<AstroPayload | null>(null);
+  const [transits, setTransits] = useState<{ samples: Array<{ timestamp_utc: string; longitude: number; sign: string }>; ingresses: Array<{ timestamp_utc: string; from_sign: string; to_sign: string }> } | null>(null);
   const [error, setError] = useState("");
   const [ayanamsha, setAyanamsha] = useState("lahiri");
 
@@ -52,6 +54,11 @@ export default function AstroPage() {
     })
       .then(setData)
       .catch((err: Error) => setError(err.message));
+    apiGet<{ samples: Array<{ timestamp_utc: string; longitude: number; sign: string }>; ingresses: Array<{ timestamp_utc: string; from_sign: string; to_sign: string }> }>(
+      `/v1/astro/transits?datetime=${encodeURIComponent(new Date().toISOString())}&days=14&graha=Moon&ayanamsha=${ayanamsha}`,
+    )
+      .then(setTransits)
+      .catch(() => setTransits(null));
   }, [location, ayanamsha]);
 
   if (error) return <ErrorBox message={error} />;
@@ -138,17 +145,42 @@ export default function AstroPage() {
           )}
         </div>
         <div className="panel p-5">
-          <h3 className="font-medium">Rule matches</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">Matches are hypotheses for later statistical testing.</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {data.rule_matches.map((rule) => (
-              <li key={rule.rule_id} className="rounded-lg bg-[#10243a] p-3">
-                <div className="font-mono text-xs text-[var(--astro)]">{rule.rule_id}</div>
-                <div className="mt-1">{rule.interpretation}</div>
-              </li>
-            ))}
-          </ul>
+          <h3 className="font-medium">Moon transit, next 14 days</h3>
+          {transits ? (
+            <>
+              <div className="mt-3 h-48">
+                <ResponsiveContainer>
+                  <LineChart data={transits.samples.map((item) => ({ day: item.timestamp_utc.slice(5, 10), longitude: item.longitude }))}>
+                    <CartesianGrid stroke="#24415f" />
+                    <XAxis dataKey="day" stroke="#93a8c0" />
+                    <YAxis stroke="#93a8c0" />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="longitude" stroke="#e0a14a" dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="mt-3 space-y-1 text-sm text-[var(--muted)]">
+                {transits.ingresses.map((item) => (
+                  <li key={item.timestamp_utc}>{item.timestamp_utc.slice(0, 10)} · {item.from_sign} → {item.to_sign}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-[var(--muted)]">Transit samples are calculated from Swiss Ephemeris.</p>
+          )}
         </div>
+      </div>
+      <div className="panel p-5">
+        <h3 className="font-medium">Rule matches</h3>
+        <p className="mt-2 text-sm text-[var(--muted)]">Matches are hypotheses for later statistical testing.</p>
+        <ul className="mt-3 space-y-2 text-sm">
+          {data.rule_matches.map((rule) => (
+            <li key={rule.rule_id} className="rounded-lg bg-[#10243a] p-3">
+              <div className="font-mono text-xs text-[var(--astro)]">{rule.rule_id}</div>
+              <div className="mt-1">{rule.interpretation}</div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

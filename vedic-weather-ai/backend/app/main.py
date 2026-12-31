@@ -3,19 +3,36 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app.config import API_PREFIX, APP_NAME, APP_VERSION, DEFAULT_AYANAMSHA, DEFAULT_CONJUNCTION_ORB_DEG
-from app.db import get_experiment, init_db, list_experiments
+from app.config import API_PREFIX, APP_NAME, APP_VERSION, DATA_DIR, DEFAULT_AYANAMSHA, DEFAULT_CONJUNCTION_ORB_DEG
+from app.db import (
+    get_experiment,
+    get_prediction,
+    get_setting,
+    init_db,
+    list_experiments,
+    list_predictions,
+    list_reports,
+    save_prediction,
+    set_setting,
+)
+from app.services.ai_orchestrator import analyze, generate_report
+from app.services.analysis_engine import analyze_variable
 from app.services.astro_engine import (
     calculate_positions,
+    calculate_transits,
     engine_metadata,
     find_conjunctions,
     lunar_phase,
     traditional_aspects,
 )
+from app.services.auth_service import authenticate, register_user, user_from_token
+from app.services.cyclone_engine import cyclone_detail, cyclone_track, regional_activity, search_cyclones
+from app.services.satellite_engine import available_layers, fetch_image
 from app.services.locations import list_locations, resolve_location
 from app.services.panchanga import calculate_panchanga, daily_astro_features
 from app.services.research_engine import default_research_request, run_experiment
@@ -63,6 +80,26 @@ class LocationQuery(BaseModel):
     location_id: str | None = None
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
+
+
+class AuthRequest(BaseModel):
+    email: str
+    password: str
+
+
+class ChatRequest(BaseModel):
+    question: str
+    location_id: str = "chennai"
+
+
+class ReportRequest(BaseModel):
+    report_type: str = "daily_weather"
+    location_id: str = "chennai"
+
+
+class SettingsRequest(BaseModel):
+    ayanamsha: str | None = None
+    default_location: str | None = None
 
 
 @app.on_event("startup")
@@ -255,7 +292,14 @@ def weather_alerts(
 
 @app.get(f"{API_PREFIX}/cyclones/active")
 def cyclones_active() -> dict[str, Any]:
-    return fetch_cyclones()
+    catalog = search_cyclones(days=90, current_only=False)
+    return {
+        "active": catalog["active"],
+        "nhc_active": catalog["nhc_active"],
+        "source": catalog["source"],
+        "disclaimer": catalog["disclaimer"],
+        "errors": catalog["errors"],
+    }
 
 
 @app.get(f"{API_PREFIX}/research/hypotheses")
@@ -323,7 +367,7 @@ def predictions_run(
     if daily.get("precipitation_sum"):
         expected = daily["precipitation_sum"][0]
         rain_prob = min(0.95, max(0.05, float(expected) / 20.0))
-    return {
+    payload = {
         "prediction_id": f"pred_{location['id']}_{now[:10]}",
         "location": location,
         "issued_at_utc": now,
@@ -346,6 +390,8 @@ def predictions_run(
         "sources": ["Open-Meteo", "Swiss Ephemeris", "Vedic rule registry"],
         "disclaimer": "Emergency decisions must follow official meteorological warnings.",
     }
+    save_prediction(payload["prediction_id"], payload)
+    return payload
 
 
 @app.get(f"{API_PREFIX}/overview")
@@ -367,7 +413,7 @@ def overview(location_id: str = "chennai") -> dict[str, Any]:
         "positions": positions,
         "rule_matches": match_rules(features, country=location.get("country")),
         "alerts": fetch_alerts(location["latitude"], location["longitude"], location.get("country")),
-        "cyclones": fetch_cyclones(),
+        "cyclones": search_cyclones(days=60, current_only=False),
         "engine": engine_metadata(),
         "principles": [
             "Astronomy calculations are deterministic and reproducible.",
@@ -376,3 +422,258 @@ def overview(location_id: str = "chennai") -> dict[str, Any]:
             "Emergency alerts rely on authoritative meteorological sources.",
         ],
     }
+
+
+def _bearer(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    if authorization.lower().startswith("bearer "):
+        return authorization.split(" ", 1)[1]
+    return authorization
+
+
+@app.post(f"{API_PREFIX}/auth/register")
+def auth_register(payload: AuthRequest) -> dict[str, Any]:
+    try:
+        return register_user(payload.email, payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post(f"{API_PREFIX}/auth/login")
+def auth_login(payload: AuthRequest) -> dict[str, Any]:
+    try:
+        return authenticate(payload.email, payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+
+@app.get(f"{API_PREFIX}/users/me")
+def users_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    user = user_from_token(_bearer(authorization))
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+
+@app.get(f"{API_PREFIX}/astro/transits")
+def astro_transits(
+    datetime_utc: str = Query(alias="datetime"),
+    days: int = 14,
+    graha: str = "Moon",
+    ayanamsha: str = DEFAULT_AYANAMSHA,
+) -> dict[str, Any]:
+    try:
+        return calculate_transits(datetime_utc, days=min(days, 60), graha=graha, ayanamsha=ayanamsha)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get(f"{API_PREFIX}/weather/temperature")
+@app.get(f"{API_PREFIX}/weather/wind")
+@app.get(f"{API_PREFIX}/weather/pressure")
+def weather_variable_analysis(
+    request: Request,
+    location_id: str | None = "chennai",
+    latitude: float | None = None,
+    longitude: float | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> dict[str, Any]:
+    location = _location(location_id, latitude, longitude)
+    variable = request.url.path.rsplit("/", 1)[-1]
+    if not start_date or not end_date:
+        start_date, end_date = default_historical_window(90)
+    try:
+        result = analyze_variable(
+            location["latitude"],
+            location["longitude"],
+            start_date,
+            end_date,
+            location.get("timezone", "UTC"),
+            variable,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"location": location, **result}
+
+
+@app.get(f"{API_PREFIX}/cyclones/history")
+def cyclones_history(days: int = 365) -> dict[str, Any]:
+    return search_cyclones(days=min(days, 400), current_only=False)
+
+
+@app.get(f"{API_PREFIX}/cyclones/regions")
+def cyclones_regions(country: str | None = None) -> dict[str, Any]:
+    return regional_activity(country)
+
+
+@app.get(f"{API_PREFIX}/cyclones/{{event_id}}")
+def cyclones_get(event_id: str) -> dict[str, Any]:
+    try:
+        return cyclone_detail(event_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Cyclone not found") from exc
+
+
+@app.get(f"{API_PREFIX}/cyclones/{{event_id}}/track")
+def cyclones_track(event_id: str) -> dict[str, Any]:
+    try:
+        detail = cyclone_detail(event_id)
+        return cyclone_track(event_id, detail.get("episode_id"))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Cyclone not found") from exc
+
+
+@app.get(f"{API_PREFIX}/cyclones/{{event_id}}/forecast")
+def cyclones_forecast(event_id: str) -> dict[str, Any]:
+    track = cyclones_track(event_id)
+    return {
+        **track,
+        "note": "GDACS geometry includes agency track points. This platform does not issue an independent forecast track.",
+    }
+
+
+@app.get(f"{API_PREFIX}/satellite/layers")
+def satellite_layers() -> dict[str, Any]:
+    return {"layers": available_layers(), "provider": "NASA GIBS"}
+
+
+@app.get(f"{API_PREFIX}/satellite/image")
+def satellite_image(
+    location_id: str | None = "chennai",
+    latitude: float | None = None,
+    longitude: float | None = None,
+    layer: str = "true_color",
+    date: str | None = None,
+) -> Response:
+    location = _location(location_id, latitude, longitude)
+    try:
+        content, meta = fetch_image(location["latitude"], location["longitude"], layer, date)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    headers = {
+        "X-Image-Date": meta["image_date"],
+        "X-Image-Layer": meta["layer"],
+        "X-Image-Provider": meta["provider"],
+    }
+    return Response(content=content, media_type="image/jpeg", headers=headers)
+
+
+@app.get(f"{API_PREFIX}/satellite/meta")
+def satellite_meta(
+    location_id: str | None = "chennai",
+    layer: str = "true_color",
+    date: str | None = None,
+) -> dict[str, Any]:
+    location = _location(location_id, None, None)
+    try:
+        _, meta = fetch_image(location["latitude"], location["longitude"], layer, date)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {"location": location, **meta}
+
+
+@app.get(f"{API_PREFIX}/sources")
+def data_sources() -> dict[str, Any]:
+    import json
+
+    return {"sources": json.loads((DATA_DIR / "data_sources.json").read_text())}
+
+
+@app.get(f"{API_PREFIX}/research/correlations")
+def research_correlations() -> dict[str, Any]:
+    experiments = list_experiments()
+    latest = get_experiment(experiments[0]["experiment_id"]) if experiments else None
+    return {
+        "latest_experiment_id": latest["experiment_id"] if latest else None,
+        "correlations": latest["result"].get("correlations") if latest else [],
+        "note": "Correlations are descriptive. They are not causal findings.",
+    }
+
+
+@app.get(f"{API_PREFIX}/research/validation")
+def research_validation() -> dict[str, Any]:
+    experiments = []
+    for item in list_experiments()[:10]:
+        record = get_experiment(item["experiment_id"])
+        if record:
+            experiments.append(
+                {
+                    "experiment_id": record["experiment_id"],
+                    "created_at": record["created_at"],
+                    "comparison": record["result"].get("critical_comparison"),
+                    "classification": record["result"].get("classification"),
+                    "conclusion": record["result"].get("conclusion"),
+                }
+            )
+    return {"experiments": experiments}
+
+
+@app.get(f"{API_PREFIX}/predictions")
+def predictions_history() -> dict[str, Any]:
+    return {"predictions": list_predictions()}
+
+
+@app.get(f"{API_PREFIX}/predictions/{{prediction_id}}")
+def predictions_get(prediction_id: str) -> dict[str, Any]:
+    record = get_prediction(prediction_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Prediction not found")
+    return record
+
+
+@app.get(f"{API_PREFIX}/models")
+def models() -> dict[str, Any]:
+    return {
+        "models": [
+            {"id": "weather-forecast", "type": "operational", "provider": "Open-Meteo / MET Norway"},
+            {"id": "research-0.2.0", "type": "experimental", "provider": "Vedic Weather AI research engine"},
+        ]
+    }
+
+
+@app.get(f"{API_PREFIX}/models/{{model_id}}/metrics")
+def model_metrics(model_id: str) -> dict[str, Any]:
+    validation = research_validation()
+    return {"model_id": model_id, "validation": validation}
+
+
+@app.post(f"{API_PREFIX}/ai/analyze")
+@app.post(f"{API_PREFIX}/ai/chat")
+def ai_chat(payload: ChatRequest) -> dict[str, Any]:
+    try:
+        return analyze(payload.question, payload.location_id)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post(f"{API_PREFIX}/ai/report")
+def ai_report(payload: ReportRequest) -> dict[str, Any]:
+    try:
+        return generate_report(payload.report_type, payload.location_id)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get(f"{API_PREFIX}/ai/reports")
+def ai_reports() -> dict[str, Any]:
+    return {"reports": list_reports()}
+
+
+@app.get(f"{API_PREFIX}/settings")
+def settings_get() -> dict[str, Any]:
+    return {
+        "ayanamsha": get_setting("ayanamsha", DEFAULT_AYANAMSHA),
+        "default_location": get_setting("default_location", "chennai"),
+        "sources": data_sources()["sources"],
+    }
+
+
+@app.post(f"{API_PREFIX}/settings")
+def settings_set(payload: SettingsRequest) -> dict[str, Any]:
+    if payload.ayanamsha:
+        set_setting("ayanamsha", payload.ayanamsha)
+    if payload.default_location:
+        set_setting("default_location", payload.default_location)
+    return settings_get()

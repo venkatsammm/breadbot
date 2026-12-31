@@ -9,11 +9,18 @@ import { LocationContext } from "@/components/LocationContext";
 const NAV = [
   { href: "/", label: "Overview" },
   { href: "/weather", label: "Live Weather" },
-  { href: "/astro", label: "Astro Engine" },
   { href: "/rainfall", label: "Rainfall" },
+  { href: "/analysis", label: "Analysis" },
+  { href: "/alerts", label: "Alerts" },
+  { href: "/cyclones", label: "Cyclones" },
+  { href: "/satellite", label: "Satellite" },
+  { href: "/astro", label: "Astro Engine" },
   { href: "/research", label: "Research Lab" },
+  { href: "/verification", label: "Verification" },
   { href: "/predictions", label: "Predictions" },
+  { href: "/assistant", label: "AI Assistant" },
   { href: "/reports", label: "Reports" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -26,6 +33,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     apiGet<{ locations: Location[] }>("/v1/locations")
       .then((data) => setLocations(data.locations))
       .catch(() => setLocations([]));
+    apiGet<{ default_location?: string }>("/v1/settings")
+      .then((settings) => {
+        if (settings.default_location) setLocationId(settings.default_location);
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -44,12 +56,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <LocationContext.Provider value={{ locationId, setLocationId, location, locations }}>
       <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
         <aside className="border-b border-[var(--line)] bg-[#081422] p-5 lg:border-b-0 lg:border-r">
-          <div className="mb-8">
+          <div className="mb-6">
             <div className="text-xs uppercase tracking-[0.22em] text-[var(--weather)]">Research workstation</div>
             <h1 className="mt-2 text-xl font-semibold">Vedic Weather AI</h1>
             <p className="mt-2 text-sm text-[var(--muted)]">Two knowledge systems. One measurable framework.</p>
           </div>
-          <nav className="grid gap-1">
+          <nav className="flex flex-wrap gap-1 lg:grid">
             {NAV.map((item) => {
               const active = pathname === item.href;
               return (

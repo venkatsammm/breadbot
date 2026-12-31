@@ -6,7 +6,7 @@ interpretive systems can be swapped without recalculating the sky.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any
 
@@ -271,6 +271,41 @@ def lunar_phase(positions: dict[str, Any]) -> dict[str, Any]:
         "phase_name": name,
         "illumination_fraction": round(illumination, 4),
         "paksha": "shukla" if phase_angle < 180 else "krishna",
+    }
+
+
+def calculate_transits(
+    start: datetime | str,
+    days: int = 14,
+    graha: str = "Moon",
+    ayanamsha: str = DEFAULT_AYANAMSHA,
+) -> dict[str, Any]:
+    start_dt = parse_utc(start)
+    samples = []
+    previous_sign = None
+    ingresses = []
+    for offset in range(days + 1):
+        stamp = start_dt + timedelta(days=offset)
+        positions = calculate_positions(stamp, ayanamsha=ayanamsha, zodiac="sidereal")
+        body = next(item for item in positions["raw_positions"] if item["graha"] == graha)
+        samples.append(
+            {
+                "timestamp_utc": positions["timestamp_utc"],
+                "longitude": body["sidereal_longitude"],
+                "sign": body["sign"],
+                "motion": body["motion"],
+            }
+        )
+        if previous_sign and body["sign"] != previous_sign:
+            ingresses.append({"timestamp_utc": positions["timestamp_utc"], "from_sign": previous_sign, "to_sign": body["sign"]})
+        previous_sign = body["sign"]
+    return {
+        "graha": graha,
+        "ayanamsha": ayanamsha,
+        "start_utc": start_dt.isoformat().replace("+00:00", "Z"),
+        "days": days,
+        "samples": samples,
+        "ingresses": ingresses,
     }
 
 

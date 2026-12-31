@@ -18,5 +18,15 @@
   {"id": "sao-paulo", "name": "Sao Paulo", "country": "Brazil", "region": "Sao Paulo", "latitude": -23.5558, "longitude": -46.6396, "timezone": "America/Sao_Paulo"},
   {"id": "cape-town", "name": "Cape Town", "country": "South Africa", "region": "Western Cape", "latitude": -33.9249, "longitude": 18.4241, "timezone": "Africa/Johannesburg"},
   {"id": "cairo", "name": "Cairo", "country": "Egypt", "region": "Cairo", "latitude": 30.0444, "longitude": 31.2357, "timezone": "Africa/Cairo"},
-  {"id": "nairobi", "name": "Nairobi", "country": "Kenya", "region": "Nairobi", "latitude": -1.2921, "longitude": 36.8219, "timezone": "Africa/Nairobi"}
+  {"id": "nairobi", "name": "Nairobi", "country": "Kenya", "region": "Nairobi", "latitude": -1.2921, "longitude": 36.8219, "timezone": "Africa/Nairobi"},
+  {"id": "pune", "name": "Pune", "country": "India", "region": "Maharashtra", "latitude": 18.5204, "longitude": 73.8567, "timezone": "Asia/Kolkata"},
+  {"id": "jaipur", "name": "Jaipur", "country": "India", "region": "Rajasthan", "latitude": 26.9124, "longitude": 75.7873, "timezone": "Asia/Kolkata"},
+  {"id": "lucknow", "name": "Lucknow", "country": "India", "region": "Uttar Pradesh", "latitude": 26.8467, "longitude": 80.9462, "timezone": "Asia/Kolkata"},
+  {"id": "thiruvananthapuram", "name": "Thiruvananthapuram", "country": "India", "region": "Kerala", "latitude": 8.5241, "longitude": 76.9366, "timezone": "Asia/Kolkata"},
+  {"id": "visakhapatnam", "name": "Visakhapatnam", "country": "India", "region": "Andhra Pradesh", "latitude": 17.6868, "longitude": 83.2185, "timezone": "Asia/Kolkata"},
+  {"id": "srinagar", "name": "Srinagar", "country": "India", "region": "Jammu and Kashmir", "latitude": 34.0837, "longitude": 74.7973, "timezone": "Asia/Kolkata"},
+  {"id": "paris", "name": "Paris", "country": "France", "region": "Ile-de-France", "latitude": 48.8566, "longitude": 2.3522, "timezone": "Europe/Paris"},
+  {"id": "jakarta", "name": "Jakarta", "country": "Indonesia", "region": "Java", "latitude": -6.2088, "longitude": 106.8456, "timezone": "Asia/Jakarta"},
+  {"id": "manila", "name": "Manila", "country": "Philippines", "region": "Metro Manila", "latitude": 14.5995, "longitude": 120.9842, "timezone": "Asia/Manila"},
+  {"id": "miami", "name": "Miami", "country": "United States", "region": "Florida", "latitude": 25.7617, "longitude": -80.1918, "timezone": "America/New_York"}
 ]

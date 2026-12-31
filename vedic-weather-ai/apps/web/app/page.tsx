@@ -23,6 +23,7 @@ type Overview = {
   };
   rule_matches: Array<{ rule_id: string; interpretation: string }>;
   alerts: { disclaimer: string; official_links: Array<{ name: string; url: string }> };
+  cyclones?: { active: Array<{ name: string }>; events: Array<{ name: string }> };
   principles: string[];
 };
 
@@ -109,11 +110,18 @@ export default function OverviewPage() {
           </div>
         </div>
         <div className="panel p-5">
-          <h3 className="font-medium">Product principles</h3>
-          <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-            {data.principles.map((item) => <li key={item}>{item}</li>)}
-          </ul>
+          <h3 className="font-medium">Cyclone catalog</h3>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            {data.cyclones ? `${data.cyclones.active.length} current GDACS events and ${data.cyclones.events.length} events in the last 60 days.` : "Cyclone records load from GDACS and NOAA NHC."}
+          </p>
+          <a href="/cyclones" className="mt-3 inline-flex badge badge-alert">Open cyclone workstation</a>
         </div>
+      </div>
+      <div className="panel p-5">
+        <h3 className="font-medium">Product principles</h3>
+        <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
+          {data.principles.map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </div>
     </div>
   );
