@@ -9,6 +9,7 @@ import { formatLocal, type Units } from "@/lib/units";
 
 const NAV = [
   { href: "/", label: "Overview" },
+  { href: "/predictions", label: "Predictions" },
   { href: "/weather", label: "Live Weather" },
   { href: "/forecast", label: "Forecast & Events" },
   { href: "/predictions", label: "Predictions" },

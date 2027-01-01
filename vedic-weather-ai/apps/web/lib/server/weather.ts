@@ -99,7 +99,7 @@ function metnoForecast(latitude: number, longitude: number, timezone: string, da
   };
 }
 
-export async function fetchForecast(location: Location) {
+export async function fetchForecast(location: Location, pastDays = 0) {
   try {
     const data = await getJson("https://api.open-meteo.com/v1/forecast", {
       latitude: String(location.latitude),
@@ -108,6 +108,7 @@ export async function fetchForecast(location: Location) {
       hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility",
       daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,precipitation_probability_max,relative_humidity_2m_mean,pressure_msl_mean,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean",
       forecast_days: "7",
+      past_days: String(pastDays),
       timezone: location.timezone,
     });
     return {

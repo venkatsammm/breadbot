@@ -35,8 +35,8 @@ export function listExperiments() {
 
 export function savePrediction(record: Record<string, unknown>) {
   const id = record.prediction_id;
-  const existing = predictions.findIndex((item) => item.prediction_id === id);
-  if (existing >= 0) predictions.splice(existing, 1);
+  const index = predictions.findIndex((item) => item.prediction_id === id);
+  if (index >= 0) predictions.splice(index, 1);
   predictions.unshift(record);
   if (predictions.length > 30) predictions.pop();
 }
