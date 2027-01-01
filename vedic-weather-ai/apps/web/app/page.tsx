@@ -49,7 +49,7 @@ export default function OverviewPage() {
     setError("");
     Promise.all([
       apiGet<Timeline>(`/v1/timeline?location_id=${locationId}&datetime=${encodeURIComponent(selectedUtc)}`),
-      apiGet<Overview>(`/v1/overview?location_id=${locationId}`),
+      apiGet<Overview>(`/v1/overview?location_id=${locationId}&datetime=${encodeURIComponent(selectedUtc)}`),
     ])
       .then(([nextTimeline, nextOverview]) => {
         setTimeline(nextTimeline);
@@ -74,15 +74,18 @@ export default function OverviewPage() {
             Weather source {timeline.weather.source.provider}. Selected time {timeline.selected_utc}.
           </p>
         </div>
-        <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-4">
-          <Metric label="Temperature" value={formatTemp(current.temperature_2m as number, units)} hint="Operational observation" />
-          <Metric label="Feels like" value={formatTemp(current.apparent_temperature as number, units)} />
-          <Metric label="Humidity" value={`${current.relative_humidity_2m ?? "—"} %`} />
-          <Metric label="Wind" value={formatWind(current.wind_speed_10m as number, units)} />
-          <Metric label="Pressure" value={`${current.pressure_msl ?? "—"} hPa`} />
-          <Metric label="Precipitation" value={formatRain(current.precipitation as number, units)} />
-          <Metric label="Visibility" value={current.visibility == null ? "—" : `${current.visibility} m`} />
-          <Metric label="Cloud cover" value={`${current.cloud_cover ?? "—"} %`} />
+        <div>
+          <div className="mb-3 text-xs uppercase tracking-wide text-[var(--muted)]">Current conditions</div>
+          <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <Metric label="Temperature" value={formatTemp(current.temperature_2m as number, units)} hint="Operational observation" />
+            <Metric label="Feels like" value={formatTemp(current.apparent_temperature as number, units)} />
+            <Metric label="Humidity" value={`${current.relative_humidity_2m ?? "—"} %`} />
+            <Metric label="Wind" value={formatWind(current.wind_speed_10m as number, units)} />
+            <Metric label="Pressure" value={`${current.pressure_msl ?? "—"} hPa`} />
+            <Metric label="Precipitation" value={formatRain(current.precipitation as number, units)} />
+            <Metric label="Visibility" value={current.visibility == null ? "—" : `${current.visibility} m`} />
+            <Metric label="Cloud cover" value={`${current.cloud_cover ?? "—"} %`} />
+          </div>
         </div>
         {selectedHour ? (
           <div className="panel p-4">

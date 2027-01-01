@@ -18,9 +18,15 @@ function intent(question: string) {
   return "combined";
 }
 
-export async function analyze(question: string, locationId = "chennai") {
+function analysisStamp(datetime?: string | null) {
+  const parsed = datetime ? new Date(datetime) : new Date();
+  const stamp = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  return stamp.toISOString().replace(".000Z", "Z");
+}
+
+export async function analyze(question: string, locationId = "chennai", datetime?: string | null) {
   const location = resolveLocation(locationId);
-  const now = new Date().toISOString().replace(".000Z", "Z");
+  const now = analysisStamp(datetime);
   const kind = intent(question);
   const weather = await fetchForecast(location);
   const panchanga = calculatePanchanga(now, location.latitude, location.longitude);
@@ -45,7 +51,7 @@ export async function analyze(question: string, locationId = "chennai") {
       "Research questions are answered by the Research Lab. The critical test is whether a combined " +
       "astro-weather model beats a weather-only baseline on a later chronological holdout.";
   } else if (kind === "combined") {
-    answer = (await composeForLocation(location)).combined.summary;
+    answer = (await composeForLocation(location, now)).combined.summary;
   } else {
     const current = weather.current || {};
     answer =
@@ -75,10 +81,10 @@ export async function analyze(question: string, locationId = "chennai") {
   };
 }
 
-export async function generateReport(reportType: string, locationId = "chennai") {
+export async function generateReport(reportType: string, locationId = "chennai", datetime?: string | null) {
   const analysis =
     reportType === "combined"
-      ? await composeForLocation(resolveLocation(locationId)).then((briefing) => ({
+      ? await composeForLocation(resolveLocation(locationId), datetime).then((briefing) => ({
           location: briefing.location,
           issued_at_utc: briefing.issued_at_utc,
           answer: briefing.combined.summary,
@@ -87,7 +93,7 @@ export async function generateReport(reportType: string, locationId = "chennai")
           rule_matches: briefing.astro.rule_matches,
           sources: [briefing.modern.source?.provider || "weather engine", "Astronomy Engine", "Vedic rule registry"],
         }))
-      : await analyze(`${reportType} report`, locationId);
+      : await analyze(`${reportType} report`, locationId, datetime);
   const record = {
     report_id: `rpt_${Math.random().toString(16).slice(2, 12)}`,
     report_type: reportType,

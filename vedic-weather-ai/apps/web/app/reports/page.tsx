@@ -22,7 +22,7 @@ const TYPES = [
 ];
 
 export default function ReportsPage() {
-  const { locationId, location } = useLocationState();
+  const { locationId, location, selectedUtc } = useLocationState();
   const [reports, setReports] = useState<Report[]>([]);
   const [reportType, setReportType] = useState("combined");
   const [error, setError] = useState("");
@@ -42,7 +42,7 @@ export default function ReportsPage() {
     setBusy(true);
     setError("");
     try {
-      await apiPost("/v1/ai/report", { report_type: reportType, location_id: locationId });
+      await apiPost("/v1/ai/report", { report_type: reportType, location_id: locationId, datetime: selectedUtc });
       refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Report generation failed");
