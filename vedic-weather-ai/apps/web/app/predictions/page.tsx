@@ -15,6 +15,11 @@ type Prediction = {
     outcome: string;
     rainfall_mm: number;
     rain_probability: number;
+    model?: string;
+    model_version?: string;
+    evidence_status?: string;
+    uncertainty?: { lower: number; upper: number };
+    astro_research_signal?: { included_in_operational_prediction: boolean; status: string };
   };
 };
 
@@ -44,7 +49,12 @@ export default function PredictionsPage() {
     <div className="grid gap-5">
       <div>
         <h2 className="text-3xl font-semibold">Prediction · {data.location.name}</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">For {data.valid_from}. Issued {data.issued_at_utc}.</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          For {data.valid_from}. Issued {data.issued_at_utc}.
+          {result.model_version ? ` Model ${result.model_version}.` : ""}
+          {result.model === "weather_only" ? " Rainfall uses the weather model. Tithi, nakshatra, and yoga are calendar context." : ""}
+          {result.model === "combined_weather_astro" ? " Rainfall uses the combined model after the holdout gain." : ""}
+        </p>
       </div>
       <div className="panel p-5">
         <p className="text-2xl font-semibold">{result.summary}</p>
@@ -53,6 +63,7 @@ export default function PredictionsPage() {
         <Metric label="Outlook" value={result.outcome === "rain" ? "Rain" : "Dry"} />
         <Metric label="Rainfall" value={`${result.rainfall_mm} mm`} />
         <Metric label="Rain chance" value={`${Math.round(result.rain_probability * 100)}%`} />
+        {result.uncertainty ? <Metric label="Amount range" value={`${result.uncertainty.lower}–${result.uncertainty.upper} mm`} /> : null}
       </div>
       <div className="panel p-5">
         <h3 className="font-medium">Saved predictions</h3>

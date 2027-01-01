@@ -9,26 +9,34 @@ import { ErrorBox, Metric } from "@/components/Status";
 type Experiment = {
   experiment_id: string;
   conclusion: string;
-  split: { train_rows: number; validation_rows: number; test_rows: number; train_end: string; test_start: string };
-  classification: Record<string, { brier_score: number; accuracy: number; f1: number; recall: number }>;
+  classification: Record<string, { brier_score: number; log_loss?: number; accuracy: number; f1: number; recall: number; prevalence?: number }>;
   regression: Record<string, { mae: number; rmse: number }>;
-  critical_comparison: { brier_improvement_of_D_over_B: number; astro_added_value: boolean };
+  heavy_rain?: { weather_only: { brier_score: number }; prevalence: number };
+  split: { train_rows: number; validation_rows: number; test_rows: number; train_end: string; test_start: string; leakage_control?: string };
+  critical_comparison: {
+    brier_improvement_of_D_over_B: number;
+    astro_added_value: boolean;
+    brier_improvement_ci?: { low: number; high: number };
+    placebo_brier_improvement?: number | null;
+  };
   monthly_rainfall: Array<{ month: string; precipitation_mm: number }>;
   sources: Array<string | { provider: string; dataset: string }>;
 };
 
 const LABELS: Record<string, string> = {
-  A_climatology: "A · Climatology",
-  B_weather_only: "B · Weather only",
-  C_astro_only: "C · Astro only",
-  D_combined: "D · Combined",
+  M0_climatology: "M0 · Climatology",
+  M0_persistence: "M0 · Persistence",
+  M1_weather_only: "M1 · Weather only",
+  M2_astro_only: "M2 · Astro only",
+  M3_combined: "M3 · Combined",
+  M4_placebo: "M4 · Placebo astro",
 };
 
 export default function ResearchPage() {
   const { locationId, location } = useLocationState();
   const [start, setStart] = useState("2022-01-01");
   const [end, setEnd] = useState("2024-12-31");
-  const [threshold, setThreshold] = useState(2.5);
+  const [threshold, setThreshold] = useState(0.1);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Experiment | null>(null);
@@ -65,8 +73,8 @@ export default function ResearchPage() {
         <h2 className="mt-2 text-3xl font-semibold">Research & evidence</h2>
         <p className="mt-2 text-sm"><a className="badge badge-experimental" href="/verification">Open holdout verification</a></p>
         <p className="mt-2 max-w-3xl text-sm text-[var(--muted)]">
-          Experiments compare climatology, weather-only, astro-only, and combined models on a chronological holdout.
-          The critical test is whether the combined model beats weather-only on unseen later dates.
+          Experiments compare persistence, climatology, weather-only, astro-only, combined, and time-shifted placebo models.
+          Weather inputs come from the previous day. The combined model is used for rainfall only if it beats weather-only on the later holdout.
         </p>
       </div>
       <div className="panel grid gap-4 p-5 md:grid-cols-5">
@@ -89,7 +97,7 @@ export default function ResearchPage() {
         <button
           onClick={run}
           disabled={running}
-          className="rounded-lg bg-[var(--weather)] px-4 py-2 font-medium text-[#06201f] disabled:opacity-60"
+          className="rounded-lg bg-[var(--weather)] px-4 py-2 font-medium text-white disabled:opacity-60"
         >
           {running ? "Running…" : "Run experiment"}
         </button>
@@ -100,8 +108,12 @@ export default function ResearchPage() {
           <div className="grid gap-4 md:grid-cols-4">
             <Metric label="Train rows" value={String(result.split.train_rows)} hint={`through ${result.split.train_end}`} />
             <Metric label="Test rows" value={String(result.split.test_rows)} hint={`from ${result.split.test_start}`} />
-            <Metric label="Brier D − B" value={String(result.critical_comparison.brier_improvement_of_D_over_B)} hint="Positive means astro helped" />
-            <Metric label="Astro added value" value={result.critical_comparison.astro_added_value ? "Yes" : "No"} />
+            <Metric
+              label="Brier M1 − M3"
+              value={String(result.critical_comparison.brier_improvement_of_D_over_B)}
+              hint={result.critical_comparison.brier_improvement_ci ? `90% interval ${result.critical_comparison.brier_improvement_ci.low} to ${result.critical_comparison.brier_improvement_ci.high}` : "Positive means astro helped"}
+            />
+            <Metric label="Astro added value" value={result.critical_comparison.astro_added_value ? "Yes" : "No"} hint={result.split.leakage_control} />
           </div>
           <div className="panel p-5">
             <h3 className="font-medium">Holdout conclusion</h3>
@@ -127,6 +139,7 @@ export default function ResearchPage() {
                 <tr>
                   <th className="py-2">Model</th>
                   <th>Brier</th>
+                  <th>Log loss</th>
                   <th>Accuracy</th>
                   <th>F1</th>
                   <th>Recall</th>
@@ -138,6 +151,7 @@ export default function ResearchPage() {
                   <tr key={key} className="border-t border-[var(--line)]">
                     <td className="py-2">{LABELS[key]}</td>
                     <td>{value.brier_score}</td>
+                    <td>{value.log_loss ?? "—"}</td>
                     <td>{value.accuracy}</td>
                     <td>{value.f1}</td>
                     <td>{value.recall}</td>
