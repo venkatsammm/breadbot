@@ -90,19 +90,11 @@ export default function AssistantPage() {
             </div>
             <p className="mt-3 text-lg leading-7">{result.answer}</p>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="panel p-5">
-              <h3 className="font-medium">Sources</h3>
-              <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-                {result.sources.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-            <div className="panel p-5">
-              <h3 className="font-medium">Guardrails</h3>
-              <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-                {result.guardrails.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
+          <div className="panel p-5">
+            <h3 className="font-medium">Sources</h3>
+            <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
+              {result.sources.map((item) => <li key={item}>{item}</li>)}
+            </ul>
           </div>
         </div>
       ) : null}

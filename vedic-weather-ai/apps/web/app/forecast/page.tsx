@@ -59,7 +59,6 @@ export default function ForecastPage() {
       <div>
         <span className="badge badge-weather">Operational outlook</span>
         <h2 className="mt-2 text-3xl font-semibold">Forecast & events · {location?.name}</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">{data.disclaimer}</p>
       </div>
       <UnifiedInsightCard
         insight={{
@@ -68,7 +67,7 @@ export default function ForecastPage() {
             : `No hourly forecast is available for ${data.selected_utc}. Daily rainfall starts at ${data.weather.daily.precipitation_sum?.[0] ?? "—"} mm.`,
           astro: `${data.astro.panchanga.vara.name}, ${data.astro.panchanga.tithi.paksha} ${data.astro.panchanga.tithi.name}, ${data.astro.panchanga.nakshatra.name} pada ${data.astro.panchanga.nakshatra.pada}, yoga ${data.astro.panchanga.yoga.name}${data.astro.panchanga.karana ? `, karana ${data.astro.panchanga.karana.name}` : ""}, lunar phase ${phase}.`,
           evidence: `${data.evidence.label}. ${data.evidence.note}`,
-          provenance: `Selected ${data.selected_utc}. ${data.astro.calculation.convention}`,
+          provenance: `Selected ${data.selected_utc}.`,
         }}
       />
       <AstroContextStrip panchanga={data.astro.panchanga} timestamp={data.selected_utc} convention={data.astro.calculation.convention} />
@@ -93,7 +92,6 @@ export default function ForecastPage() {
       </div>
       <div className="panel p-5">
         <h3 className="font-medium">Registered research rules at this time</h3>
-        <p className="mt-2 text-sm text-[var(--muted)]">Matches are hypotheses for later testing.</p>
         <ul className="mt-3 space-y-2 text-sm">
           {data.astro.rule_matches.map((rule) => (
             <li key={rule.rule_id} className="rounded-lg bg-[#10243a] p-3">

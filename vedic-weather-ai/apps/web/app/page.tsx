@@ -126,7 +126,6 @@ export default function OverviewPage() {
         />
         <div className="panel p-5">
           <h3 className="font-medium">Official sources</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">{overview.alerts.disclaimer}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {overview.alerts.official_links.map((link) => (
               <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className="badge badge-alert">

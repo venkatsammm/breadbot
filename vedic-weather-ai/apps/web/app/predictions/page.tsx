@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiGet, apiPost } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
@@ -32,13 +31,11 @@ type Prediction = {
     validated: boolean;
     note: string;
     panchanga: Panchanga;
-    rule_matches: Array<{ rule_id: string; interpretation: string; disclaimer?: string }>;
+    rule_matches: Array<{ rule_id: string; interpretation: string }>;
   };
-  official_alert: { disclaimer: string };
-  combined_briefing?: { combined: { summary: string }; disclaimer: string };
+  combined_briefing?: { combined: { summary: string } };
   model_version?: string;
   sources?: string[];
-  disclaimer: string;
 };
 
 export default function PredictionsPage() {
@@ -69,11 +66,10 @@ export default function PredictionsPage() {
   return (
     <div className="grid min-w-0 gap-5">
       <div>
-        <span className="badge badge-weather">Operational forecast</span>
-        <h2 className="mt-2 text-3xl font-semibold">Predictions · {data.location.name}</h2>
+        <h2 className="text-3xl font-semibold">Predictions · {data.location.name}</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
           Issued for {data.issued_at_utc}. Valid {data.valid_from || "—"} to {data.valid_to || "—"}.
-          Source {data.weather_model.source.provider}. Model {data.model_version || "0.2.0"}.
+          Source {data.weather_model.source.provider}.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
@@ -89,27 +85,23 @@ export default function PredictionsPage() {
         />
         <Metric
           label="Astro model"
-          value={data.experimental_astro_model.validated ? "Validated" : "Unvalidated"}
-          hint="Experimental / not a forecast"
+          value={data.experimental_astro_model.validated ? "Validated" : "Research"}
+          hint="Panchanga at issue time"
         />
       </div>
       <div className="panel p-5">
-        <span className="badge badge-weather">Weather model</span>
-        <p className="mt-3 text-sm leading-6">
+        <p className="text-sm leading-6">
           {location?.name || data.location.name} rainfall for {data.valid_from || "the forecast day"} is{" "}
           {formatRain(data.weather_model.expected_rainfall_mm, units)} from {data.weather_model.source.provider}.
         </p>
-        <p className="mt-2 text-sm text-[var(--muted)]">{data.weather_model.note}</p>
       </div>
       <AstroContextStrip
         panchanga={data.experimental_astro_model.panchanga}
         timestamp={data.issued_at_utc}
-        convention="Sidereal Lahiri. Astro values are calculated context, not a forecast."
+        convention="Sidereal Lahiri."
       />
       <div className="panel p-5">
-        <span className="badge badge-experimental">Experimental / not validated</span>
-        <h3 className="mt-3 font-medium">Research rule matches</h3>
-        <p className="mt-2 text-sm text-[var(--muted)]">{data.experimental_astro_model.note}</p>
+        <h3 className="font-medium">Research rule matches</h3>
         {data.experimental_astro_model.rule_matches.length === 0 ? (
           <p className="mt-3 text-sm">No configured research rule matched this timestamp.</p>
         ) : (
@@ -122,32 +114,19 @@ export default function PredictionsPage() {
             ))}
           </ul>
         )}
-        <Link href="/research" className="mt-4 inline-block text-sm text-[var(--weather)]">
-          Open Research & Evidence
-        </Link>
       </div>
       {data.combined_briefing ? (
         <div className="panel p-5">
-          <div className="flex flex-wrap gap-2">
-            <span className="badge badge-weather">Modern meteorology</span>
-            <span className="badge badge-astro">Vedic astronomy</span>
-          </div>
-          <h3 className="mt-3 font-medium">Combined comparison</h3>
+          <h3 className="font-medium">Combined comparison</h3>
           <p className="mt-3 text-sm leading-6">{data.combined_briefing.combined.summary}</p>
-          <p className="mt-3 text-sm text-[var(--muted)]">{data.combined_briefing.disclaimer}</p>
         </div>
       ) : null}
-      <div className="panel p-5 text-sm text-[var(--muted)]">
-        <p>{data.official_alert.disclaimer}</p>
-        <p className="mt-2">{data.disclaimer}</p>
-        {data.sources?.length ? <p className="mt-2">Sources: {data.sources.join(", ")}.</p> : null}
-      </div>
+      {data.sources?.length ? <p className="text-sm text-[var(--muted)]">Sources: {data.sources.join(", ")}.</p> : null}
       <div className="panel p-5">
         <h3 className="font-medium">Saved predictions</h3>
-        <p className="mt-2 text-sm text-[var(--muted)]">Saved runs stay in this server session only.</p>
         <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-          {history.map((item, index) => (
-            <li key={`${item.prediction_id}-${index}`}>
+          {history.map((item) => (
+            <li key={item.prediction_id}>
               {item.location.name} · {item.issued_at_utc} · {formatRain(item.weather_model.expected_rainfall_mm, units)}
             </li>
           ))}

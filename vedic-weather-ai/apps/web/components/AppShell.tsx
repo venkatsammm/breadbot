@@ -30,7 +30,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [selectedUtc, setSelectedUtc] = useState(() => new Date().toISOString());
   const [units, setUnits] = useState<Units>("metric");
   const [freshness, setFreshness] = useState("");
-  const [alertText, setAlertText] = useState("Official warnings come from IMD, SACHET, or the relevant national agency.");
 
   useEffect(() => {
     apiGet<{ locations: Location[] }>("/v1/locations")
@@ -48,15 +47,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     window.localStorage.setItem("vwa_units", units);
   }, [units]);
-
-  useEffect(() => {
-    apiGet<{ disclaimer: string; alerts: Array<{ headline?: string; event?: string }> }>(`/v1/weather/alerts?location_id=${locationId}`)
-      .then((data) => {
-        if (data.alerts?.length) setAlertText(data.alerts.map((item) => item.headline || item.event).filter(Boolean).join(" · "));
-        else setAlertText(data.disclaimer);
-      })
-      .catch(() => setAlertText("Official warning feed unavailable. Follow the national meteorological agency."));
-  }, [locationId]);
 
   const location = useMemo(
     () => locations.find((item) => item.id === locationId) || locations[0],
@@ -156,13 +146,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex flex-wrap gap-2">
               <span className="badge badge-weather">Operational weather</span>
               <span className="badge badge-astro">Astro context</span>
-              <span className="badge badge-experimental">Experimental / not validated</span>
             </div>
           </header>
-          <div className="border-b border-[var(--alert)] bg-[#2a1216] px-5 py-3 text-sm text-[#ffd0d0]" role="status">
-            <span className="badge badge-official mr-2">Official alert posture</span>
-            {alertText}
-          </div>
           <main className="min-w-0 max-w-full overflow-x-hidden p-5">{children}</main>
         </div>
       </div>

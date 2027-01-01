@@ -98,7 +98,6 @@ export default function ReportsPage() {
             <div className="font-mono text-xs text-[var(--muted)]">{report.report_id} · {report.created_at}</div>
             <h3 className="mt-2 font-medium">{report.content.title}</h3>
             <p className="mt-2 text-sm leading-6">{report.content.summary}</p>
-            <p className="mt-3 text-sm text-[var(--muted)]">{report.content.disclaimer}</p>
           </div>
         ))}
       </div>

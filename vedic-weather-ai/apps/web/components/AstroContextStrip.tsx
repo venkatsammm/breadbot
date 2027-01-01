@@ -11,7 +11,6 @@ type Panchanga = {
 export function AstroContextStrip({
   panchanga,
   timestamp,
-  convention,
 }: {
   panchanga: Panchanga;
   timestamp: string;
@@ -20,7 +19,7 @@ export function AstroContextStrip({
   return (
     <section className="panel p-4" aria-label="Astro context">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="badge badge-astro">Astro context · not a forecast</span>
+        <span className="badge badge-astro">Astro context</span>
         <span className="font-mono text-xs text-[var(--muted)]">{timestamp}</span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-5">
@@ -30,7 +29,6 @@ export function AstroContextStrip({
         <div><div className="text-xs text-[var(--muted)]">Yoga</div>{panchanga.yoga.name}</div>
         <div><div className="text-xs text-[var(--muted)]">Vara</div>{panchanga.vara?.name || "—"}</div>
       </div>
-      {convention ? <p className="mt-3 text-xs text-[var(--muted)]">{convention}</p> : null}
     </section>
   );
 }

@@ -59,7 +59,7 @@ export default function WeatherPage() {
         <span className="badge badge-weather">Operational meteorology</span>
         <h2 className="mt-2 text-3xl font-semibold">Live weather · {location?.name}</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Source {data.weather.source.provider}. Selected {data.selected_utc}. Official warnings stay above this forecast.
+          Source {data.weather.source.provider}. Selected {data.selected_utc}.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-4">

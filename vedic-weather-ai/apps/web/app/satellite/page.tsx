@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { apiGet, mediaUrl } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
 import { AstroStripLoader } from "@/components/AstroStripLoader";
@@ -66,14 +67,17 @@ export default function SatellitePage() {
         </select>
       </div>
       <div className="panel overflow-hidden p-4">
-        <img
+        <Image
           src={mediaUrl(`/v1/satellite/image?location_id=${locationId}&layer=${layer}&t=${stamp}`)}
           alt={`${meta.layer} over ${meta.location.name}`}
-          className="w-full rounded-xl"
+          width={1200}
+          height={800}
+          unoptimized
+          className="h-auto w-full rounded-xl"
         />
       </div>
       <AstroStripLoader />
-      <div className="panel p-5 text-sm text-[var(--muted)]">{meta.note} Astro context is shown for the same selected time and is not part of the imagery product.</div>
+      <div className="panel p-5 text-sm text-[var(--muted)]">{meta.provider} · {meta.layer} · {meta.image_date}</div>
     </div>
   );
 }
