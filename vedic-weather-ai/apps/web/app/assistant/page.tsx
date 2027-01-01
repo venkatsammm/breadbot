@@ -24,7 +24,7 @@ const SUGGESTIONS = [
 ];
 
 export default function AssistantPage() {
-  const { locationId, location } = useLocationState();
+  const { locationId, location, selectedUtc } = useLocationState();
   const [question, setQuestion] = useState(SUGGESTIONS[0]);
   const [result, setResult] = useState<ChatResult | null>(null);
   const [error, setError] = useState("");
@@ -35,7 +35,7 @@ export default function AssistantPage() {
     setBusy(true);
     setError("");
     try {
-      const data = await apiPost<ChatResult>("/v1/ai/chat", { question, location_id: locationId });
+      const data = await apiPost<ChatResult>("/v1/ai/chat", { question, location_id: locationId, datetime: selectedUtc });
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Assistant request failed");

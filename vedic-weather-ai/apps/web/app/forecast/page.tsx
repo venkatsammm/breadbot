@@ -11,7 +11,8 @@ import { ErrorBox, Loading } from "@/components/Status";
 type Timeline = {
   selected_utc: string;
   weather: {
-    hourly: Array<{ time: string; temperature_2m: number | null; precipitation: number | null; precipitation_probability: number | null }>;
+    current?: { temperature_2m?: number | null };
+    hourly: Array<{ time: string; temperature_2m: number | null; precipitation: number | null; precipitation_probability: number | null; wind_speed_10m?: number | null }>;
     daily: { time: string[]; temperature_2m_max: number[]; precipitation_sum: number[]; precipitation_probability_max?: number[] };
     source: { provider: string };
   };
@@ -20,6 +21,7 @@ type Timeline = {
       tithi: { name: string; paksha: string };
       nakshatra: { name: string; pada: number };
       yoga: { name: string };
+      karana?: { name: string };
       lunar_phase: { phase_name: string };
       vara: { name: string };
     };
@@ -49,6 +51,9 @@ export default function ForecastPage() {
   if (error) return <ErrorBox message={error} />;
   if (!data) return <Loading label="Loading forecast and Panchanga events…" />;
 
+  const selectedHour = data.weather.hourly.find((point) => point.time.slice(0, 13) === data.selected_utc.slice(0, 13));
+  const phase = data.astro.panchanga.lunar_phase.phase_name.replaceAll("_", " ");
+
   return (
     <div className="grid min-w-0 gap-5">
       <div>
@@ -58,8 +63,10 @@ export default function ForecastPage() {
       </div>
       <UnifiedInsightCard
         insight={{
-          weather: `Next hours from ${data.weather.source.provider}. Daily rainfall starts at ${data.weather.daily.precipitation_sum?.[0] ?? "—"} mm.`,
-          astro: `${data.astro.panchanga.tithi.paksha} ${data.astro.panchanga.tithi.name}, ${data.astro.panchanga.nakshatra.name} pada ${data.astro.panchanga.nakshatra.pada}.`,
+          weather: selectedHour
+            ? `Selected hour ${selectedHour.time} from ${data.weather.source.provider}: ${selectedHour.temperature_2m ?? "—"} °C, rain ${selectedHour.precipitation ?? "—"} mm${selectedHour.precipitation_probability == null ? "" : `, probability ${selectedHour.precipitation_probability}%`}. Daily rainfall starts at ${data.weather.daily.precipitation_sum?.[0] ?? "—"} mm.`
+            : `No hourly forecast is available for ${data.selected_utc}. Daily rainfall starts at ${data.weather.daily.precipitation_sum?.[0] ?? "—"} mm.`,
+          astro: `${data.astro.panchanga.vara.name}, ${data.astro.panchanga.tithi.paksha} ${data.astro.panchanga.tithi.name}, ${data.astro.panchanga.nakshatra.name} pada ${data.astro.panchanga.nakshatra.pada}, yoga ${data.astro.panchanga.yoga.name}${data.astro.panchanga.karana ? `, karana ${data.astro.panchanga.karana.name}` : ""}, lunar phase ${phase}.`,
           evidence: `${data.evidence.label}. ${data.evidence.note}`,
           provenance: `Selected ${data.selected_utc}. ${data.astro.calculation.convention}`,
         }}

@@ -152,7 +152,12 @@ async function handle(request: NextRequest, path: string[]) {
 
   if (request.method === "GET" && route === "v1/overview") {
     const location = queryLocation(url);
-    const briefing = await buildBriefing(location.id === "custom" ? null : location.id, location.latitude, location.longitude);
+    const briefing = await buildBriefing(
+      location.id === "custom" ? null : location.id,
+      location.latitude,
+      location.longitude,
+      url.searchParams.get("datetime"),
+    );
     const cyclones = await searchCyclones(60);
     return json({
       generated_at_utc: briefing.issued_at_utc,
@@ -187,7 +192,14 @@ async function handle(request: NextRequest, path: string[]) {
 
   if (request.method === "GET" && route === "v1/briefing") {
     const location = queryLocation(url);
-    return json(await buildBriefing(location.id === "custom" ? null : location.id, location.latitude, location.longitude));
+    return json(
+      await buildBriefing(
+        location.id === "custom" ? null : location.id,
+        location.latitude,
+        location.longitude,
+        url.searchParams.get("datetime"),
+      ),
+    );
   }
 
   if (request.method === "POST" && route === "v1/astro/calculate") {
@@ -329,12 +341,12 @@ async function handle(request: NextRequest, path: string[]) {
 
   if (request.method === "POST" && (route === "v1/ai/chat" || route === "v1/ai/analyze")) {
     const body = await readBody(request);
-    return json(await analyze(String(body.question || ""), body.location_id || "chennai"));
+    return json(await analyze(String(body.question || ""), body.location_id || "chennai", body.datetime || null));
   }
 
   if (request.method === "POST" && route === "v1/ai/report") {
     const body = await readBody(request);
-    return json(await generateReport(body.report_type || "daily_weather", body.location_id || "chennai"));
+    return json(await generateReport(body.report_type || "daily_weather", body.location_id || "chennai", body.datetime || null));
   }
 
   if (request.method === "GET" && route === "v1/ai/reports") {
