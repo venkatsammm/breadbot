@@ -16,7 +16,7 @@ export function latestValidationNote() {
     return {
       experiment_id: null,
       astro_added_value: null,
-      note: "No holdout experiment is stored yet. The issued rainfall outlook stays with the meteorological forecast.",
+      note: "No holdout experiment is stored yet.",
     };
   }
   const comparison = latest.result?.critical_comparison || {};
@@ -26,8 +26,8 @@ export function latestValidationNote() {
     astro_added_value: added ?? null,
     brier_improvement_of_D_over_B: comparison.brier_improvement_of_D_over_B,
     note: added
-      ? "The latest holdout recorded a Brier-score improvement for the combined model. That result is experimental and does not replace the meteorological forecast."
-      : "The latest holdout did not show that astro variables beat the weather-only model. The issued rainfall outlook therefore stays with modern meteorology.",
+      ? "The latest holdout recorded a Brier-score improvement for the combined model."
+      : "The latest holdout did not show that astro variables beat the weather-only model.",
   };
 }
 
@@ -102,14 +102,11 @@ export async function composeForLocation(location: Location, datetime?: string |
     `yoga ${panchanga.yoga.name}, karana ${panchanga.karana.name}, ` +
     `lunar phase ${String(panchanga.lunar_phase.phase_name).replaceAll("_", " ")}.`;
   const matchText = matches.length
-    ? `Research-rule matches: ${matches.map((item) => item.rule_id).join(", ")}. These are untested hypotheses.`
+    ? `Research-rule matches: ${matches.map((item) => item.rule_id).join(", ")}.`
     : "No configured research rule matched this timestamp.";
   const validation = latestValidationNote();
   const combinedSummary =
-    `${modernSummary} ${astroSummary} ${matchText} ` +
-    "The operational outlook follows modern meteorology. " +
-    "Astro values are calculated research context. " +
-    validation.note;
+    `${modernSummary} ${astroSummary} ${matchText} ${validation.note}`;
   return {
     issued_at_utc: issued,
     location,

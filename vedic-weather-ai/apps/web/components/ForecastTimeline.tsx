@@ -26,7 +26,7 @@ export function ForecastTimeline({
     <section className="panel min-w-0 max-w-full overflow-hidden p-4" aria-label="Unified forecast timeline">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">Forecast and event timeline</h3>
-        <span className="text-xs text-[var(--muted)]">Overlap is temporal only. Astro events are not weather causes.</span>
+        <span className="text-xs text-[var(--muted)]">Weather and Panchanga events</span>
       </div>
       <div className="mt-4 max-w-full overflow-x-auto">
         <div className="flex w-max gap-2">

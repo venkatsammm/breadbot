@@ -20,14 +20,19 @@ export type CyclonePoint = {
 
 function Recenter({ center, line }: { center: [number, number]; line: [number, number][] }) {
   const map = useMap();
+  const latitude = center[0];
+  const longitude = center[1];
   const lineKey = line.map((point) => point.join(",")).join("|");
   useEffect(() => {
-    if (line.length > 1) {
-      map.fitBounds(line, { padding: [28, 28], maxZoom: 6 });
+    const points = lineKey
+      ? lineKey.split("|").map((pair) => pair.split(",").map(Number) as [number, number])
+      : [];
+    if (points.length > 1) {
+      map.fitBounds(points, { padding: [28, 28], maxZoom: 6 });
       return;
     }
-    map.setView(center, 4);
-  }, [center[0], center[1], lineKey, map]);
+    map.setView([latitude, longitude], 4);
+  }, [latitude, longitude, lineKey, map]);
   return null;
 }
 

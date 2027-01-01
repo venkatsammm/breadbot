@@ -67,10 +67,9 @@ export default function CyclonesPage() {
         <span className="badge badge-alert">Official agency records</span>
         <h2 className="mt-2 text-3xl font-semibold">Cyclones</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Source {catalog.source.provider}. Retrieved {catalog.source.retrieved_at_utc}. {catalog.disclaimer}
+          Source {catalog.source.provider}. Retrieved {catalog.source.retrieved_at_utc}.
         </p>
       </div>
-      <p className="text-sm text-[var(--muted)]">Official storm records dominate this screen. Astro context below is a research annotation and cannot generate or modify a cyclone warning.</p>
       <AstroStripLoader />
       <div className="grid gap-4 md:grid-cols-3">
         <Metric label="Current GDACS events" value={String(catalog.active.length)} />

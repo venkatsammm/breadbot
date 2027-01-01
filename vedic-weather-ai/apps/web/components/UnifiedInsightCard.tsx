@@ -13,7 +13,7 @@ export function UnifiedInsightCard({ insight }: { insight: Insight }) {
       <div className="flex flex-wrap gap-2">
         <span className="badge badge-weather">Operational forecast</span>
         <span className="badge badge-astro">Astro context</span>
-        <span className="badge badge-experimental">Experimental</span>
+        <span className="badge badge-experimental">Research</span>
       </div>
       <h3 className="mt-3 font-medium">Combined insight</h3>
       <dl className="mt-4 grid gap-4 md:grid-cols-2">

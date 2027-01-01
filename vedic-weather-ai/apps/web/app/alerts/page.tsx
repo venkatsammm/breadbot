@@ -34,7 +34,6 @@ export default function AlertsPage() {
       <div>
         <span className="badge badge-alert">Official agencies only</span>
         <h2 className="mt-2 text-3xl font-semibold">Alerts · {data.location.name || location?.name}</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">{data.disclaimer}</p>
       </div>
       <div className="panel p-5">
         <h3 className="font-medium">Official sources</h3>
