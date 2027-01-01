@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
 import { UnifiedMapLoader } from "@/components/UnifiedMapLoader";
-import { AstroContextStrip } from "@/components/AstroContextStrip";
+import { PredictionLoader } from "@/components/PredictionLoader";
 import { ErrorBox, Loading } from "@/components/Status";
 
 type Timeline = {
@@ -48,13 +48,13 @@ export default function MapPage() {
     <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]">
       <div className="panel min-w-0 p-4">
         <h2 className="text-3xl font-semibold">Global map</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">Weather layers, radar, satellite, and official cyclone positions share one canvas. Astro context stays in the side panel.</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">Weather layers, radar, satellite, and official cyclone positions share one canvas.</p>
         <div className="mt-4">
           <UnifiedMapLoader locations={locations} selected={location} onSelect={setLocationId} cyclones={cyclones} />
         </div>
       </div>
       <div className="grid gap-4 self-start">
-        <AstroContextStrip panchanga={timeline.astro.panchanga} timestamp={timeline.selected_utc} convention={timeline.astro.calculation.convention} />
+        <PredictionLoader />
         <div className="panel p-5 text-sm text-[var(--muted)]">
           Selected location: {location?.name}. Click a weather marker to update every widget. Cyclone markers are official agency records.
         </div>

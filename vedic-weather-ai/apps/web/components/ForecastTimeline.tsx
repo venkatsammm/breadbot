@@ -19,6 +19,7 @@ export function ForecastTimeline({
   weather: WeatherPoint[];
   events: AstroEvent[];
 }) {
+  void events;
   const { selectedUtc, setSelectedUtc, units } = useLocationState();
   const selectedHour = selectedUtc.slice(0, 13);
 
@@ -26,7 +27,7 @@ export function ForecastTimeline({
     <section className="panel min-w-0 max-w-full overflow-hidden p-4" aria-label="Unified forecast timeline">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">Forecast and event timeline</h3>
-        <span className="text-xs text-[var(--muted)]">Weather and Panchanga events</span>
+        <span className="text-xs text-[var(--muted)]">Select an hour</span>
       </div>
       <div className="mt-4 max-w-full overflow-x-auto">
         <div className="flex w-max gap-2">
@@ -48,29 +49,6 @@ export function ForecastTimeline({
             );
           })}
         </div>
-      </div>
-      <div className="mt-4">
-        <div className="text-xs uppercase tracking-wide text-[#c4b5fd]">Astro and Panchanga track</div>
-        {events.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--muted)]">No tithi or nakshatra transition falls in this window.</p>
-        ) : (
-          <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
-            {events.map((event) => (
-              <li key={`${event.kind}-${event.timestamp_utc}`}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedUtc(event.timestamp_utc)}
-                  className="rounded-lg border border-dashed border-[rgba(139,124,246,0.55)] bg-[#161433] px-3 py-2 text-left text-xs"
-                  title="Calculated astronomical transition. Not a weather forecast."
-                >
-                  <div className="text-[#c4b5fd]">{event.kind}</div>
-                  <div className="mt-1">{event.label}</div>
-                  <div className="mt-1 font-mono text-[var(--muted)]">{event.timestamp_utc.slice(5, 16)}</div>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </section>
   );

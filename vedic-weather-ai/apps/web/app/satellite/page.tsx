@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { apiGet, mediaUrl } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
-import { AstroStripLoader } from "@/components/AstroStripLoader";
+import { PredictionLoader } from "@/components/PredictionLoader";
 import { ErrorBox, Loading } from "@/components/Status";
 
 type Layer = { id: string; label: string; layer: string };
@@ -76,7 +76,7 @@ export default function SatellitePage() {
           className="h-auto w-full rounded-xl"
         />
       </div>
-      <AstroStripLoader />
+      <PredictionLoader />
       <div className="panel p-5 text-sm text-[var(--muted)]">{meta.provider} · {meta.layer} · {meta.image_date}</div>
     </div>
   );

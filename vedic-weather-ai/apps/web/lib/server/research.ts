@@ -1,5 +1,5 @@
 import { calculatePanchanga, calculatePositions, lunarPhase } from "@/lib/server/astro";
-import { fetchHistorical, type Location } from "@/lib/server/weather";
+import { defaultHistoricalWindow, fetchForecast, fetchHistorical, type Location } from "@/lib/server/weather";
 
 type Row = Record<string, number | string>;
 
@@ -203,5 +203,126 @@ export async function runExperiment(location: Location, start: string, end: stri
       precipitation_mm: Number(precipitation_mm.toFixed(2)),
     })),
     sources: [history.source, "Astronomy Engine", "Configurable Vedic rule registry"],
+  };
+}
+
+const WEATHER_KEYS = ["precip_lag1", "humidity", "pressure", "wind", "temp", "month_sin", "month_cos"];
+const ASTRO_KEYS = ["moon_phase_sin", "moon_phase_cos", "tithi_index", "nakshatra_index", "yoga_index"];
+const COMBINED_KEYS = [...WEATHER_KEYS, ...ASTRO_KEYS];
+
+type CombinedModel = {
+  scaler: ReturnType<typeof standardize>;
+  logistic: number[];
+  ridge: number[];
+  trained_through: string;
+  rows: number;
+};
+
+const modelCache = new Map<string, { expires: number; model: CombinedModel }>();
+
+function featureRow(date: string, precipLag1: number, humidity: number, pressure: number, wind: number, temp: number, location: Location): number[] {
+  const stamp = `${date}T12:00:00Z`;
+  const panchanga = calculatePanchanga(stamp, location.latitude, location.longitude);
+  const phase = lunarPhase(calculatePositions(stamp));
+  const month = Number(date.slice(5, 7));
+  const values: Record<string, number> = {
+    precip_lag1: precipLag1,
+    humidity,
+    pressure,
+    wind,
+    temp,
+    month_sin: Math.sin((2 * Math.PI * month) / 12),
+    month_cos: Math.cos((2 * Math.PI * month) / 12),
+    moon_phase_sin: Math.sin((phase.phase_angle_deg * Math.PI) / 180),
+    moon_phase_cos: Math.cos((phase.phase_angle_deg * Math.PI) / 180),
+    tithi_index: panchanga.tithi.index,
+    nakshatra_index: panchanga.nakshatra.index,
+    yoga_index: panchanga.yoga.index,
+  };
+  return COMBINED_KEYS.map((key) => values[key]);
+}
+
+async function trainCombined(location: Location): Promise<CombinedModel> {
+  const cached = modelCache.get(location.id);
+  if (cached && cached.expires > Date.now()) return cached.model;
+  const window = defaultHistoricalWindow(400);
+  const history = await fetchHistorical(location, window.start, window.end);
+  const daily = history.daily;
+  const features: number[][] = [];
+  const rain: number[] = [];
+  const precip: number[] = [];
+  for (let i = 1; i < daily.time.length; i += 1) {
+    const amount = daily.precipitation_sum[i];
+    if (amount == null) continue;
+    features.push(featureRow(
+      daily.time[i],
+      Number(daily.precipitation_sum[i - 1] ?? 0),
+      Number(daily.relative_humidity_2m_mean?.[i] ?? 0),
+      Number(daily.pressure_msl_mean?.[i] ?? 0),
+      Number(daily.wind_speed_10m_max?.[i] ?? 0),
+      Number(daily.temperature_2m_mean?.[i] ?? 0),
+      location,
+    ));
+    rain.push(amount >= 1 ? 1 : 0);
+    precip.push(Number(amount));
+  }
+  if (features.length < 40) throw new Error("Not enough historical rows to train the combined prediction");
+  const scaler = standardize(features);
+  const scaled = features.map(scaler.transform);
+  const model = {
+    scaler,
+    logistic: fitLogistic(scaled, rain),
+    ridge: fitRidge(scaled, precip),
+    trained_through: String(daily.time[daily.time.length - 1]),
+    rows: features.length,
+  };
+  modelCache.set(location.id, { expires: Date.now() + 6 * 3600000, model });
+  return model;
+}
+
+function localDate(iso: string, timeZone: string) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+}
+
+export async function predictCombined(location: Location, datetime?: string | null) {
+  const model = await trainCombined(location);
+  const forecast = await fetchForecast(location, 2);
+  const daily = forecast.daily || {};
+  const dates: string[] = daily.time || [];
+  const wanted = localDate(datetime || new Date().toISOString(), location.timezone);
+  let index = dates.indexOf(wanted);
+  if (index < 0) index = dates.findIndex((date) => date >= wanted);
+  if (index < 0) index = dates.length - 1;
+  if (index < 0) throw new Error("No forecast day is available for this prediction");
+  const date = dates[index];
+  const row = featureRow(
+    date,
+    Number(index > 0 ? daily.precipitation_sum?.[index - 1] ?? 0 : 0),
+    Number(daily.relative_humidity_2m_mean?.[index] ?? 0),
+    Number(daily.pressure_msl_mean?.[index] ?? 0),
+    Number(daily.wind_speed_10m_max?.[index] ?? 0),
+    Number(daily.temperature_2m_mean?.[index] ?? 0),
+    location,
+  );
+  const scaled = model.scaler.transform(row);
+  const rainProbability = Number(predict(model.logistic, scaled).toFixed(3));
+  const rainfallMm = Number(Math.max(0, predictRidge(model.ridge, scaled)).toFixed(2));
+  const outcome = rainfallMm >= 0.1 || rainProbability >= 0.5 ? "rain" : "dry";
+  const panchanga = calculatePanchanga(`${date}T12:00:00Z`, location.latitude, location.longitude);
+  return {
+    date,
+    outcome,
+    rainfall_mm: rainfallMm,
+    rain_probability: rainProbability,
+    summary: `${location.name}: ${outcome === "rain" ? "Rain" : "Dry"}, ${rainfallMm} mm, ${Math.round(rainProbability * 100)}% chance, with ${panchanga.tithi.name}, ${panchanga.nakshatra.name}, ${panchanga.yoga.name}.`,
+    panchanga: {
+      tithi: panchanga.tithi.name,
+      nakshatra: panchanga.nakshatra.name,
+      yoga: panchanga.yoga.name,
+    },
+    model: "combined_weather_astro",
+    trained_rows: model.rows,
+    trained_through: model.trained_through,
+    weather_source: forecast.source,
   };
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiGet } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
-import { AstroStripLoader } from "@/components/AstroStripLoader";
+import { PredictionLoader } from "@/components/PredictionLoader";
 import { ErrorBox, Loading, Metric } from "@/components/Status";
 
 type RainPayload = {
@@ -47,7 +47,7 @@ export default function RainfallPage() {
           {data.start_date} to {data.end_date}. Source {data.source.provider} / {data.source.dataset}.
         </p>
       </div>
-      <AstroStripLoader />
+      <PredictionLoader />
       <div className="grid gap-4 md:grid-cols-3">
         <Metric label="Period total" value={`${total.toFixed(1)} mm`} />
         <Metric label="Rain days ≥ 2.5 mm" value={String(wetDays)} />

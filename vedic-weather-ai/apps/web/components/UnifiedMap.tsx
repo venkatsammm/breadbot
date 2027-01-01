@@ -18,7 +18,6 @@ type Layers = {
   satellite: boolean;
   radar: boolean;
   cyclones: boolean;
-  astro: boolean;
 };
 
 function Recenter({ location }: { location?: Location }) {
@@ -41,7 +40,7 @@ export function UnifiedMap({
   onSelect: (id: string) => void;
   cyclones?: Array<{ id: string; name: string; latitude: number | null; longitude: number | null }>;
 }) {
-  const [layers, setLayers] = useState<Layers>({ weather: true, satellite: false, radar: true, cyclones: true, astro: true });
+  const [layers, setLayers] = useState<Layers>({ weather: true, satellite: false, radar: true, cyclones: true });
   const [radarUrl, setRadarUrl] = useState<string | null>(null);
   const satelliteDate = useMemo(() => new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10), []);
 
@@ -67,7 +66,6 @@ export function UnifiedMap({
           ["satellite", "Satellite"],
           ["radar", "Radar"],
           ["cyclones", "Cyclone tracks"],
-          ["astro", "Astro context"],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -118,7 +116,6 @@ export function UnifiedMap({
       <div className="flex flex-wrap gap-3 text-xs text-[var(--muted)]">
         <span className="badge badge-weather">Operational weather locations</span>
         <span className="badge badge-alert">Official cyclone positions</span>
-        {layers.astro ? <span className="badge badge-astro">Astro context is calculated for the selected place and time. Planets are not plotted as map pins.</span> : null}
       </div>
     </div>
   );

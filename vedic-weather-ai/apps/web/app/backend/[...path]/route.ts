@@ -18,7 +18,7 @@ import {
   satelliteLayers,
   searchCyclones,
 } from "@/lib/server/catalog";
-import { runExperiment } from "@/lib/server/research";
+import { predictCombined, runExperiment } from "@/lib/server/research";
 import { buildTimeline, radarFrames } from "@/lib/server/timeline";
 import {
   authenticate,
@@ -300,58 +300,17 @@ async function handle(request: NextRequest, path: string[]) {
 
   if (request.method === "POST" && route === "v1/predictions/run") {
     const location = queryLocation(url);
-    const body = await readBody(request);
-    const requested = url.searchParams.get("datetime") || body.datetime || new Date().toISOString();
-    const parsed = new Date(String(requested));
-    const issuedDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
-    const now = issuedDate.toISOString().replace(".000Z", "Z");
-    const weather = await fetchForecast(location);
-    const panchanga = calculatePanchanga(now, location.latitude, location.longitude);
-    const positions = calculatePositions(now);
-    const daily = weather.daily || {};
-    const expected = daily.precipitation_sum?.[0] ?? null;
-    const rainProb = expected == null ? null : Math.min(0.95, Math.max(0, Number(expected) / 20));
-    const matches = matchRules(panchanga, positions, location.country, now);
-    const provider = weather.source?.provider || "unknown";
-    const weatherSummary =
-      `Operational rainfall outlook for ${location.name} from ${provider}: ` +
-      `${expected ?? "unavailable"} mm for ${daily.time?.[0] ?? "the current forecast day"}. ` +
-      "The display probability is derived from that precipitation forecast and is not a calibrated probability.";
-    const astroSummary =
-      `Calculated Vedic context at ${now}: ${panchanga.vara.name}, ${panchanga.tithi.paksha} ${panchanga.tithi.name}, ` +
-      `${panchanga.nakshatra.name} pada ${panchanga.nakshatra.pada}, yoga ${panchanga.yoga.name}, ` +
-      `lunar phase ${String(panchanga.lunar_phase.phase_name).replaceAll("_", " ")}. ` +
-      "This is research context, not a rainfall forecast.";
+    const datetime = url.searchParams.get("datetime");
+    const prediction = await predictCombined(location, datetime);
+    const now = new Date().toISOString().replace(".000Z", "Z");
     const payload = {
-      prediction_id: `pred_${location.id}_${now}`,
+      prediction_id: `pred_${location.id}_${prediction.date}`,
       location,
       issued_at_utc: now,
-      valid_from: daily.time?.[0] ?? null,
-      valid_to: daily.time?.[1] ?? null,
-      weather_model: {
-        source: weather.source,
-        expected_rainfall_mm: expected,
-        rainfall_probability_proxy: rainProb,
-        note: "Probability proxy is derived from the meteorological precipitation forecast for display only.",
-      },
-      experimental_astro_model: {
-        validated: false,
-        panchanga,
-        rule_matches: matches,
-        note: "Astro output is an experimental research layer and is not a forecast.",
-      },
-      official_alert: await fetchAlerts(location),
-      combined_briefing: {
-        issued_at_utc: now,
-        combined: {
-          summary: `${weatherSummary} ${astroSummary} The operational outlook stays with modern meteorology.`,
-        },
-        disclaimer:
-          "This comparison uses calculated astronomy and an identified meteorological source. It is not an official forecast bulletin or emergency warning.",
-      },
-      model_version: "0.2.0",
-      sources: [provider, "Astronomy Engine", "Vedic rule registry"],
-      disclaimer: "Emergency decisions must follow official meteorological warnings.",
+      valid_from: prediction.date,
+      prediction,
+      model_version: "0.3.0",
+      sources: [prediction.weather_source.provider, "Astronomy Engine", "Combined weather and astro model"],
     };
     savePrediction(payload);
     return json(payload);
