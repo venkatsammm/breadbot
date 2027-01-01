@@ -5,8 +5,7 @@ import { apiGet } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
 import { UnifiedMapLoader } from "@/components/UnifiedMapLoader";
 import { ForecastTimeline } from "@/components/ForecastTimeline";
-import { UnifiedInsightCard } from "@/components/UnifiedInsightCard";
-import { AstroContextStrip } from "@/components/AstroContextStrip";
+import { PredictionLoader } from "@/components/PredictionLoader";
 import { ErrorBox, Loading, Metric } from "@/components/Status";
 import { formatRain, formatTemp, formatWind } from "@/lib/units";
 
@@ -63,7 +62,6 @@ export default function OverviewPage() {
   if (!timeline || !overview) return <Loading label="Loading unified overview…" />;
 
   const current = timeline.weather.current;
-  const selectedHour = timeline.weather.hourly.find((point) => point.time.slice(0, 13) === timeline.selected_utc.slice(0, 13));
   return (
     <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.9fr)]">
       <div className="grid min-w-0 gap-5">
@@ -87,19 +85,10 @@ export default function OverviewPage() {
             <Metric label="Cloud cover" value={`${current.cloud_cover ?? "—"} %`} />
           </div>
         </div>
-        {selectedHour ? (
-          <div className="panel p-4">
-            <div className="text-xs uppercase tracking-wide text-[var(--muted)]">Selected hour forecast</div>
-            <div className="mt-2 text-sm">
-              {selectedHour.time}: {formatTemp(selectedHour.temperature_2m, units)}, rain {formatRain(selectedHour.precipitation, units)}
-              {selectedHour.precipitation_probability == null ? "" : `, probability ${selectedHour.precipitation_probability}%`}.
-            </div>
-          </div>
-        ) : null}
         <div className="panel p-4">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-medium">Shared map</h3>
-            <span className="badge badge-weather">Weather and context layers</span>
+            <span className="badge badge-weather">Map</span>
           </div>
           <UnifiedMapLoader
             locations={locations}
@@ -111,19 +100,7 @@ export default function OverviewPage() {
         <ForecastTimeline weather={timeline.weather.hourly} events={timeline.astro.events} />
       </div>
       <div className="grid gap-5 self-start">
-        <UnifiedInsightCard
-          insight={{
-            weather: overview.briefing?.modern.summary || "Weather outlook unavailable.",
-            astro: overview.briefing?.astro.summary || "Astro context unavailable.",
-            evidence: `${timeline.evidence.label}. ${timeline.evidence.note}`,
-            provenance: `Source ${timeline.weather.source.provider}. Astro engine ${timeline.astro.calculation.engine.name} ${timeline.astro.calculation.engine.version}. Issued for ${timeline.selected_utc}.`,
-          }}
-        />
-        <AstroContextStrip
-          panchanga={timeline.astro.panchanga}
-          timestamp={timeline.selected_utc}
-          convention={timeline.astro.calculation.convention}
-        />
+        <PredictionLoader />
         <div className="panel p-5">
           <h3 className="font-medium">Official sources</h3>
           <div className="mt-3 flex flex-wrap gap-2">

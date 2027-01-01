@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiGet } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
-import { AstroContextStrip } from "@/components/AstroContextStrip";
+import { PredictionLoader } from "@/components/PredictionLoader";
 import { ForecastTimeline } from "@/components/ForecastTimeline";
 import { ErrorBox, Loading, Metric } from "@/components/Status";
 import { formatRain, formatTemp, formatWind } from "@/lib/units";
@@ -56,8 +56,7 @@ export default function WeatherPage() {
   return (
     <div className="grid min-w-0 gap-5">
       <div>
-        <span className="badge badge-weather">Operational meteorology</span>
-        <h2 className="mt-2 text-3xl font-semibold">Live weather · {location?.name}</h2>
+        <h2 className="text-3xl font-semibold">Live weather · {location?.name}</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
           Source {data.weather.source.provider}. Selected {data.selected_utc}.
         </p>
@@ -68,7 +67,7 @@ export default function WeatherPage() {
         <Metric label="Wind" value={formatWind(data.weather.current.wind_speed_10m as number, units)} />
         <Metric label="Pressure" value={`${data.weather.current.pressure_msl ?? "—"} hPa`} />
       </div>
-      <AstroContextStrip panchanga={data.astro.panchanga} timestamp={data.selected_utc} convention={data.astro.calculation.convention} />
+      <PredictionLoader />
       <ForecastTimeline weather={data.weather.hourly} events={data.astro.events} />
       <div className="panel p-4">
         <h3 className="mb-3 font-medium">Next 24 hours</h3>

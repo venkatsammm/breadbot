@@ -99,6 +99,18 @@ function metnoForecast(latitude: number, longitude: number, timezone: string, da
   };
 }
 
+const forecastCache = new Map<string, { expires: number; payload: {
+  current: unknown;
+  hourly: unknown;
+  daily: unknown;
+  source: ReturnType<typeof source>;
+  disclaimer: string;
+} }>();
+
+function forecastCacheKey(location: Location, pastDays: number) {
+  return `${location.latitude},${location.longitude},${location.timezone},${pastDays}`;
+}
+
 export async function fetchForecast(location: Location, pastDays = 0) {
   try {
     const data = await getJson("https://api.open-meteo.com/v1/forecast", {
@@ -111,14 +123,41 @@ export async function fetchForecast(location: Location, pastDays = 0) {
       past_days: String(pastDays),
       timezone: location.timezone,
     });
-    return {
+    const payload = {
       current: data.current,
       hourly: data.hourly,
       daily: data.daily,
       source: source("Open-Meteo", "forecast"),
       disclaimer: "Operational forecast values come from meteorological models, not astrological rules.",
     };
+    forecastCache.set(forecastCacheKey(location, pastDays), { expires: Date.now() + 30 * 60 * 1000, payload });
+    return payload;
   } catch {
+    const cached = forecastCache.get(forecastCacheKey(location, pastDays));
+    if (cached && cached.expires > Date.now()) return cached.payload;
+    try {
+      const data = await getJson("https://api.open-meteo.com/v1/forecast", {
+        latitude: String(location.latitude),
+        longitude: String(location.longitude),
+        current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,weather_code",
+        hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility",
+        daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,precipitation_probability_max,relative_humidity_2m_mean,pressure_msl_mean,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean",
+        forecast_days: "7",
+        past_days: String(pastDays),
+        timezone: location.timezone,
+      });
+      const payload = {
+        current: data.current,
+        hourly: data.hourly,
+        daily: data.daily,
+        source: source("Open-Meteo", "forecast"),
+        disclaimer: "Operational forecast values come from meteorological models, not astrological rules.",
+      };
+      forecastCache.set(forecastCacheKey(location, pastDays), { expires: Date.now() + 30 * 60 * 1000, payload });
+      return payload;
+    } catch {
+      // Fall through to the MET Norway backup below.
+    }
     const data = await getJson("https://api.met.no/weatherapi/locationforecast/2.0/compact", {
       lat: location.latitude.toFixed(4),
       lon: location.longitude.toFixed(4),

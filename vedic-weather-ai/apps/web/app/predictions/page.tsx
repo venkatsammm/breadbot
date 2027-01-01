@@ -15,7 +15,6 @@ type Prediction = {
     outcome: string;
     rainfall_mm: number;
     rain_probability: number;
-    panchanga: { tithi: string; nakshatra: string; yoga: string };
   };
 };
 
@@ -48,14 +47,7 @@ export default function PredictionsPage() {
         <p className="mt-2 text-sm text-[var(--muted)]">For {data.valid_from}. Issued {data.issued_at_utc}.</p>
       </div>
       <div className="panel p-5">
-        <div className="flex flex-wrap gap-2">
-          <span className="badge badge-weather">Weather</span>
-          <span className="badge badge-astro">Astro</span>
-        </div>
-        <p className="mt-4 text-2xl font-semibold">{result.summary}</p>
-        <p className="mt-3 text-sm text-[var(--muted)]">
-          {result.panchanga.tithi} · {result.panchanga.nakshatra} · {result.panchanga.yoga}
-        </p>
+        <p className="text-2xl font-semibold">{result.summary}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Metric label="Outlook" value={result.outcome === "rain" ? "Rain" : "Dry"} />

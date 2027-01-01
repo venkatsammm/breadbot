@@ -307,14 +307,14 @@ export async function predictCombined(location: Location, datetime?: string | nu
   const scaled = model.scaler.transform(row);
   const rainProbability = Number(predict(model.logistic, scaled).toFixed(3));
   const rainfallMm = Number(Math.max(0, predictRidge(model.ridge, scaled)).toFixed(2));
-  const outcome = rainfallMm >= 1 || rainProbability >= 0.5 ? "rain" : "dry";
+  const outcome = rainfallMm >= 0.1 || rainProbability >= 0.5 ? "rain" : "dry";
   const panchanga = calculatePanchanga(`${date}T12:00:00Z`, location.latitude, location.longitude);
   return {
     date,
     outcome,
     rainfall_mm: rainfallMm,
     rain_probability: rainProbability,
-    summary: `${location.name}: ${outcome === "rain" ? "Rain" : "Dry"}, ${rainfallMm} mm, ${Math.round(rainProbability * 100)}% chance.`,
+    summary: `${location.name}: ${outcome === "rain" ? "Rain" : "Dry"}, ${rainfallMm} mm, ${Math.round(rainProbability * 100)}% chance, with ${panchanga.tithi.name}, ${panchanga.nakshatra.name}, ${panchanga.yoga.name}.`,
     panchanga: {
       tithi: panchanga.tithi.name,
       nakshatra: panchanga.nakshatra.name,

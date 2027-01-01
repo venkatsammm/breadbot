@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
 import { ForecastTimeline } from "@/components/ForecastTimeline";
-import { AstroContextStrip } from "@/components/AstroContextStrip";
-import { UnifiedInsightCard } from "@/components/UnifiedInsightCard";
+import { PredictionLoader } from "@/components/PredictionLoader";
 import { ErrorBox, Loading } from "@/components/Status";
 
 type Timeline = {
@@ -49,28 +48,14 @@ export default function ForecastPage() {
   }, [locationId, selectedUtc, setFreshness]);
 
   if (error) return <ErrorBox message={error} />;
-  if (!data) return <Loading label="Loading forecast and Panchanga events…" />;
-
-  const selectedHour = data.weather.hourly.find((point) => point.time.slice(0, 13) === data.selected_utc.slice(0, 13));
-  const phase = data.astro.panchanga.lunar_phase.phase_name.replaceAll("_", " ");
+  if (!data) return <Loading label="Loading forecast…" />;
 
   return (
     <div className="grid min-w-0 gap-5">
       <div>
-        <span className="badge badge-weather">Operational outlook</span>
-        <h2 className="mt-2 text-3xl font-semibold">Forecast & events · {location?.name}</h2>
+        <h2 className="text-3xl font-semibold">Forecast · {location?.name}</h2>
       </div>
-      <UnifiedInsightCard
-        insight={{
-          weather: selectedHour
-            ? `Selected hour ${selectedHour.time} from ${data.weather.source.provider}: ${selectedHour.temperature_2m ?? "—"} °C, rain ${selectedHour.precipitation ?? "—"} mm${selectedHour.precipitation_probability == null ? "" : `, probability ${selectedHour.precipitation_probability}%`}. Daily rainfall starts at ${data.weather.daily.precipitation_sum?.[0] ?? "—"} mm.`
-            : `No hourly forecast is available for ${data.selected_utc}. Daily rainfall starts at ${data.weather.daily.precipitation_sum?.[0] ?? "—"} mm.`,
-          astro: `${data.astro.panchanga.vara.name}, ${data.astro.panchanga.tithi.paksha} ${data.astro.panchanga.tithi.name}, ${data.astro.panchanga.nakshatra.name} pada ${data.astro.panchanga.nakshatra.pada}, yoga ${data.astro.panchanga.yoga.name}${data.astro.panchanga.karana ? `, karana ${data.astro.panchanga.karana.name}` : ""}, lunar phase ${phase}.`,
-          evidence: `${data.evidence.label}. ${data.evidence.note}`,
-          provenance: `Selected ${data.selected_utc}.`,
-        }}
-      />
-      <AstroContextStrip panchanga={data.astro.panchanga} timestamp={data.selected_utc} convention={data.astro.calculation.convention} />
+      <PredictionLoader />
       <ForecastTimeline weather={data.weather.hourly} events={data.astro.events} />
       <div className="panel overflow-x-auto p-4">
         <h3 className="mb-3 font-medium">Daily operational forecast</h3>
@@ -89,17 +74,6 @@ export default function ForecastPage() {
             ))}
           </tbody>
         </table>
-      </div>
-      <div className="panel p-5">
-        <h3 className="font-medium">Registered research rules at this time</h3>
-        <ul className="mt-3 space-y-2 text-sm">
-          {data.astro.rule_matches.map((rule) => (
-            <li key={rule.rule_id} className="rounded-lg bg-[#10243a] p-3">
-              <div className="font-mono text-xs text-[#c4b5fd]">{rule.rule_id}</div>
-              <div className="mt-1 text-[var(--muted)]">{rule.interpretation}</div>
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );

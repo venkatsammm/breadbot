@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mb-6">
             <div className="text-xs uppercase tracking-[0.22em] text-[var(--weather)]">Astro-meteorological console</div>
             <h1 className="mt-2 text-xl font-semibold">Vedic Weather AI</h1>
-            <p className="mt-2 text-sm text-[var(--muted)]">One location. One timeline. Two evidence streams.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">One location. One timeline. One prediction.</p>
           </div>
           <nav className="flex flex-wrap gap-1 lg:grid" aria-label="Primary">
             {NAV.map((item) => {
@@ -145,8 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="badge badge-weather">Operational weather</span>
-              <span className="badge badge-astro">Astro context</span>
+              <span className="badge badge-weather">Weather and astro</span>
             </div>
           </header>
           <main className="min-w-0 max-w-full overflow-x-hidden p-5">{children}</main>
