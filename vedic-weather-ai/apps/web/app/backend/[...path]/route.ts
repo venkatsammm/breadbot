@@ -19,6 +19,7 @@ import {
   searchCyclones,
 } from "@/lib/server/catalog";
 import { runExperiment } from "@/lib/server/research";
+import { buildTimeline, radarFrames } from "@/lib/server/timeline";
 import {
   authenticate,
   getSettings,
@@ -171,6 +172,17 @@ async function handle(request: NextRequest, path: string[]) {
         "Emergency alerts rely on authoritative meteorological sources.",
       ],
     });
+  }
+
+  if (request.method === "GET" && route === "v1/timeline") {
+    const location = queryLocation(url);
+    const selected = url.searchParams.get("datetime") || new Date().toISOString();
+    const hours = Math.min(Number(url.searchParams.get("hours") || 48), 72);
+    return json(await buildTimeline(location, selected, hours));
+  }
+
+  if (request.method === "GET" && route === "v1/map/radar") {
+    return json(await radarFrames());
   }
 
   if (request.method === "GET" && route === "v1/briefing") {

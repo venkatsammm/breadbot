@@ -15,6 +15,7 @@ type ChatResult = {
 };
 
 const SUGGESTIONS = [
+  "Why is rain expected, and what Vedic factors are present?",
   "Give the combined astro and modern weather briefing",
   "What is the weather in this location?",
   "What is today's nakshatra and tithi?",

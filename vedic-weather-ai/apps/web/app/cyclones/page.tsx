@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import { CycloneMapLoader } from "@/components/CycloneMapLoader";
+import { AstroStripLoader } from "@/components/AstroStripLoader";
 import { ErrorBox, Loading, Metric } from "@/components/Status";
 
 type CycloneEvent = {
@@ -69,6 +70,8 @@ export default function CyclonesPage() {
           Source {catalog.source.provider}. Retrieved {catalog.source.retrieved_at_utc}. {catalog.disclaimer}
         </p>
       </div>
+      <p className="text-sm text-[var(--muted)]">Official storm records dominate this screen. Astro context below is a research annotation and cannot generate or modify a cyclone warning.</p>
+      <AstroStripLoader />
       <div className="grid gap-4 md:grid-cols-3">
         <Metric label="Current GDACS events" value={String(catalog.active.length)} />
         <Metric label="Events in window" value={String(catalog.events.length)} hint="Last 180 days" />

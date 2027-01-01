@@ -104,9 +104,9 @@ export async function fetchForecast(location: Location) {
     const data = await getJson("https://api.open-meteo.com/v1/forecast", {
       latitude: String(location.latitude),
       longitude: String(location.longitude),
-      current: "temperature_2m,relative_humidity_2m,precipitation,rain,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,weather_code",
-      hourly: "temperature_2m,relative_humidity_2m,precipitation,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m",
-      daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,relative_humidity_2m_mean,pressure_msl_mean,wind_speed_10m_max,cloud_cover_mean",
+      current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,weather_code",
+      hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility",
+      daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,precipitation_probability_max,relative_humidity_2m_mean,pressure_msl_mean,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean",
       forecast_days: "7",
       timezone: location.timezone,
     });

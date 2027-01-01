@@ -10,8 +10,11 @@ function intent(question: string) {
   if (["nakshatra", "tithi", "panchanga", "planet", "graha", "retrograde", "ayanamsha"].some((word) => text.includes(word))) return "astro";
   if (["research", "correlat", "experiment", "brier", "hypothesis"].some((word) => text.includes(word))) return "research";
   if (["alert", "warning", "imd", "sachet"].some((word) => text.includes(word))) return "alerts";
+  const weatherAsk = ["weather", "rain", "temperature", "forecast", "humidity"].some((word) => text.includes(word));
+  const astroAsk = ["vedic", "nakshatra", "tithi", "panchanga", "astro"].some((word) => text.includes(word));
+  if (weatherAsk && astroAsk) return "combined";
   if (["combined", "briefing", "astro and modern", "both"].some((word) => text.includes(word))) return "combined";
-  if (["weather", "rain", "temperature", "forecast", "humidity"].some((word) => text.includes(word))) return "weather";
+  if (weatherAsk) return "weather";
   return "combined";
 }
 
