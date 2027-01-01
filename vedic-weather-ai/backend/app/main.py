@@ -22,6 +22,7 @@ from app.db import (
 )
 from app.services.ai_orchestrator import analyze, generate_report
 from app.services.analysis_engine import analyze_variable
+from app.services.briefing_engine import build_briefing
 from app.services.astro_engine import (
     calculate_positions,
     calculate_transits,
@@ -386,12 +387,31 @@ def predictions_run(
             "note": "Astro output is an experimental research layer and is not a forecast.",
         },
         "official_alert": fetch_alerts(location["latitude"], location["longitude"], location.get("country")),
+        "combined_briefing": build_briefing(
+            None if location.get("id") == "custom" else location.get("id"),
+            location["latitude"],
+            location["longitude"],
+        ),
         "model_version": APP_VERSION,
         "sources": ["Open-Meteo", "Swiss Ephemeris", "Vedic rule registry"],
         "disclaimer": "Emergency decisions must follow official meteorological warnings.",
     }
     save_prediction(payload["prediction_id"], payload)
     return payload
+
+
+@app.get(f"{API_PREFIX}/briefing")
+def briefing(
+    location_id: str | None = "chennai",
+    latitude: float | None = None,
+    longitude: float | None = None,
+) -> dict[str, Any]:
+    try:
+        return build_briefing(location_id, latitude, longitude)
+    except WeatherSourceError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Unknown location: {exc}") from exc
 
 
 @app.get(f"{API_PREFIX}/overview")
@@ -414,6 +434,7 @@ def overview(location_id: str = "chennai") -> dict[str, Any]:
         "rule_matches": match_rules(features, country=location.get("country")),
         "alerts": fetch_alerts(location["latitude"], location["longitude"], location.get("country")),
         "cyclones": search_cyclones(days=60, current_only=False),
+        "briefing": build_briefing(location_id),
         "engine": engine_metadata(),
         "principles": [
             "Astronomy calculations are deterministic and reproducible.",

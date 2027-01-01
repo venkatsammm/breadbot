@@ -24,6 +24,12 @@ type Overview = {
   rule_matches: Array<{ rule_id: string; interpretation: string }>;
   alerts: { disclaimer: string; official_links: Array<{ name: string; url: string }> };
   cyclones?: { active: Array<{ name: string }>; events: Array<{ name: string }> };
+  briefing?: {
+    combined: { summary: string; operational_rainfall_mm: number | null; operational_source: string };
+    modern: { summary: string };
+    astro: { summary: string };
+    disclaimer: string;
+  };
   principles: string[];
 };
 
@@ -53,6 +59,17 @@ export default function OverviewPage() {
           Snapshot generated {data.generated_at_utc}. Weather source: {data.weather.source.provider}.
         </p>
       </div>
+      {data.briefing ? (
+        <div className="panel p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="badge badge-weather">Modern meteorology</span>
+            <span className="badge badge-astro">Vedic astronomy</span>
+          </div>
+          <h3 className="mt-3 font-medium">Combined briefing</h3>
+          <p className="mt-3 text-sm leading-6">{data.briefing.combined.summary}</p>
+          <p className="mt-3 text-sm text-[var(--muted)]">{data.briefing.disclaimer}</p>
+        </div>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-4">
         <Metric label="Temperature" value={`${current.temperature_2m ?? "—"} °C`} hint="Meteorological observation" />
         <Metric label="Humidity" value={`${current.relative_humidity_2m ?? "—"} %`} />

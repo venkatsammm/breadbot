@@ -14,6 +14,7 @@ type Report = {
 };
 
 const TYPES = [
+  { id: "combined", label: "Combined astro and modern" },
   { id: "daily_weather", label: "Daily weather" },
   { id: "panchanga", label: "Panchanga" },
   { id: "cyclone", label: "Cyclone" },
@@ -23,7 +24,7 @@ const TYPES = [
 export default function ReportsPage() {
   const { locationId, location } = useLocationState();
   const [reports, setReports] = useState<Report[]>([]);
-  const [reportType, setReportType] = useState("daily_weather");
+  const [reportType, setReportType] = useState("combined");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 

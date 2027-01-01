@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from app.db import save_report
 from app.services.astro_engine import calculate_positions, find_conjunctions
+from app.services.briefing_engine import build_briefing
 from app.services.cyclone_engine import search_cyclones
 from app.services.locations import resolve_location
 from app.services.panchanga import calculate_panchanga, daily_astro_features
@@ -25,7 +26,11 @@ def _intent(question: str) -> str:
         return "research"
     if any(word in text for word in ["alert", "warning", "imd", "sachet"]):
         return "alerts"
-    return "weather"
+    if any(word in text for word in ["combined", "briefing", "astro and modern", "both"]):
+        return "combined"
+    if any(word in text for word in ["weather", "rain", "temperature", "forecast", "humidity"]):
+        return "weather"
+    return "combined"
 
 
 def analyze(question: str, location_id: str = "chennai") -> dict[str, Any]:
@@ -60,6 +65,9 @@ def analyze(question: str, location_id: str = "chennai") -> dict[str, Any]:
             "Research questions are answered by the Research Lab. The critical test is whether a combined "
             "astro-weather model beats a weather-only baseline on a later chronological holdout."
         )
+    elif intent == "combined":
+        briefing = build_briefing(location_id)
+        answer = briefing["combined"]["summary"]
     else:
         current = weather.get("current") or {}
         answer = (
@@ -96,7 +104,23 @@ def analyze(question: str, location_id: str = "chennai") -> dict[str, Any]:
 
 
 def generate_report(report_type: str, location_id: str = "chennai") -> dict[str, Any]:
-    analysis = analyze(f"{report_type} report", location_id)
+    if report_type == "combined":
+        briefing = build_briefing(location_id)
+        analysis = {
+            "location": briefing["location"],
+            "issued_at_utc": briefing["issued_at_utc"],
+            "answer": briefing["combined"]["summary"],
+            "panchanga": briefing["astro"]["panchanga"],
+            "weather": {"current": briefing["modern"]["current"], "source": briefing["modern"]["source"]},
+            "rule_matches": briefing["astro"]["rule_matches"],
+            "sources": [
+                (briefing["modern"]["source"] or {}).get("provider", "weather engine"),
+                "Swiss Ephemeris",
+                "Vedic rule registry",
+            ],
+        }
+    else:
+        analysis = analyze(f"{report_type} report", location_id)
     report_id = f"rpt_{uuid4().hex[:10]}"
     content = {
         "title": f"{report_type.replace('_', ' ').title()} report for {analysis['location']['name']}",
