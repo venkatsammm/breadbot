@@ -62,7 +62,8 @@ export default function ResearchPage() {
     <div className="grid gap-5">
       <div>
         <span className="badge badge-astro">Independent evaluation</span>
-        <h2 className="mt-2 text-3xl font-semibold">Research lab</h2>
+        <h2 className="mt-2 text-3xl font-semibold">Research & evidence</h2>
+        <p className="mt-2 text-sm"><a className="badge badge-experimental" href="/verification">Open holdout verification</a></p>
         <p className="mt-2 max-w-3xl text-sm text-[var(--muted)]">
           Experiments compare climatology, weather-only, astro-only, and combined models on a chronological holdout.
           The critical test is whether the combined model beats weather-only on unseen later dates.

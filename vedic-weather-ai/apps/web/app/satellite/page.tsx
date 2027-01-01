@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiGet, mediaUrl } from "@/lib/api";
 import { useLocationState } from "@/components/LocationContext";
+import { AstroStripLoader } from "@/components/AstroStripLoader";
 import { ErrorBox, Loading } from "@/components/Status";
 
 type Layer = { id: string; label: string; layer: string };
@@ -71,7 +72,8 @@ export default function SatellitePage() {
           className="w-full rounded-xl"
         />
       </div>
-      <div className="panel p-5 text-sm text-[var(--muted)]">{meta.note}</div>
+      <AstroStripLoader />
+      <div className="panel p-5 text-sm text-[var(--muted)]">{meta.note} Astro context is shown for the same selected time and is not part of the imagery product.</div>
     </div>
   );
 }
