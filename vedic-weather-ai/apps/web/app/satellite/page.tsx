@@ -57,7 +57,7 @@ export default function SatellitePage() {
         <select
           value={layer}
           onChange={(event) => setLayer(event.target.value)}
-          className="rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2 text-sm"
+          className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm"
         >
           {layers.map((item) => (
             <option key={item.id} value={item.id}>

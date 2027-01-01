@@ -65,7 +65,7 @@ export default function ReportsPage() {
           <select
             value={reportType}
             onChange={(event) => setReportType(event.target.value)}
-            className="mt-1 block rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2"
+            className="mt-1 block rounded-lg border border-[var(--line)] bg-white px-3 py-2"
           >
             {TYPES.map((item) => (
               <option key={item.id} value={item.id}>{item.label}</option>

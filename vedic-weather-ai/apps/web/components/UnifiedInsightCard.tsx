@@ -1,14 +1,12 @@
 "use client";
 
-type Insight = {
-  prediction: string;
-};
-
-export function UnifiedInsightCard({ insight }: { insight: Insight }) {
+export function UnifiedInsightCard({ insight }: { insight: { prediction: string } }) {
   return (
-    <section className="panel p-5" aria-label="Prediction">
-      <h3 className="font-medium">Prediction</h3>
-      <p className="mt-3 text-lg leading-7">{insight.prediction}</p>
+    <section className="panel p-4" aria-label="Prediction">
+      <div className="card-title">
+        <span>Today&apos;s weather</span>
+      </div>
+      <p className="mt-4 text-lg font-semibold leading-7">{insight.prediction}</p>
     </section>
   );
 }

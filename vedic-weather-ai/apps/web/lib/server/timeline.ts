@@ -6,6 +6,23 @@ function hourStamp(date: Date) {
   return date.toISOString().replace(".000Z", "Z");
 }
 
+function localStamp(time: string, timeZone: string) {
+  if (!time) return time;
+  if (!time.endsWith("Z") && !/[+-]\d\d:\d\d$/.test(time)) return time.slice(0, 16);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(time));
+  const value = (type: string) => parts.find((part) => part.type === type)?.value || "00";
+  const hour = value("hour") === "24" ? "00" : value("hour");
+  return `${value("year")}-${value("month")}-${value("day")}T${hour}:${value("minute")}`;
+}
+
 export async function buildTimeline(location: Location, selectedUtc: string, hours = 48) {
   const selected = new Date(selectedUtc);
   if (Number.isNaN(selected.getTime())) throw new Error("Invalid datetime");
@@ -41,8 +58,20 @@ export async function buildTimeline(location: Location, selectedUtc: string, hou
   const panchanga = calculatePanchanga(selectedStamp, location.latitude, location.longitude);
   const positions = calculatePositions(selectedStamp);
   const hourly = (weather.hourly || {}) as Record<string, Array<string | number | null> | undefined>;
-  const hourlyTimes = (hourly.time || []) as string[];
-  const weatherTrack = hourlyTimes.slice(0, hours).map((time, index) => ({
+  const hourlyTimes = ((hourly.time || []) as string[]).map((time) => localStamp(String(time), location.timezone));
+  const selectedLocalHour = new Intl.DateTimeFormat("en-CA", {
+    timeZone: location.timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(selected).reduce((stamp, part) => ({ ...stamp, [part.type]: part.value }), {} as Record<string, string>);
+  const selectedKey = `${selectedLocalHour.year}-${selectedLocalHour.month}-${selectedLocalHour.day}T${selectedLocalHour.hour}`;
+  const startIndex = Math.max(0, hourlyTimes.findIndex((time) => String(time).slice(0, 13) >= selectedKey));
+  const weatherTrack = hourlyTimes.slice(startIndex, startIndex + hours).map((time, offset) => {
+    const index = startIndex + offset;
+    return {
     time,
     temperature_2m: hourly.temperature_2m?.[index] ?? null,
     precipitation: hourly.precipitation?.[index] ?? null,
@@ -50,13 +79,17 @@ export async function buildTimeline(location: Location, selectedUtc: string, hou
     wind_speed_10m: hourly.wind_speed_10m?.[index] ?? null,
     wind_gusts_10m: hourly.wind_gusts_10m?.[index] ?? null,
     pressure_msl: hourly.pressure_msl?.[index] ?? null,
-  }));
+    cloud_cover: hourly.cloud_cover?.[index] ?? null,
+    };
+  });
   const validation = latestValidationNote();
   return {
     location,
     selected_utc: selectedStamp,
     weather: {
-      current: weather.current,
+      current: weather.current
+        ? { ...weather.current, time: localStamp(String(weather.current.time || ""), location.timezone) }
+        : weather.current,
       hourly: weatherTrack,
       daily: weather.daily,
       source: weather.source,

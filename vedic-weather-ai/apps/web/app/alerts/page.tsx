@@ -57,7 +57,7 @@ export default function AlertsPage() {
         ) : (
           <ul className="mt-3 space-y-3">
             {data.alerts.map((alert) => (
-              <li key={`${alert.event}-${alert.issue_time}`} className="rounded-lg bg-[#10243a] p-3 text-sm">
+              <li key={`${alert.event}-${alert.issue_time}`} className="rounded-lg bg-[#f3f6fa] p-3 text-sm">
                 <div className="font-medium">{alert.event} · {alert.severity}</div>
                 <div className="mt-1 text-[var(--muted)]">{alert.headline}</div>
                 <div className="mt-1 text-xs text-[var(--muted)]">{alert.source} · {alert.area} · {alert.issue_time}</div>

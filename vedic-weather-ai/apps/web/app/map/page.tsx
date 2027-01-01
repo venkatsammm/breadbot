@@ -36,7 +36,7 @@ export default function MapPage() {
       .then(([nextTimeline, catalog]) => {
         setTimeline(nextTimeline);
         setCyclones(catalog.events || []);
-        setFreshness(nextTimeline.selected_utc);
+        setFreshness(new Date().toISOString());
       })
       .catch((err: Error) => setError(err.message));
   }, [locationId, selectedUtc, setFreshness]);
@@ -47,8 +47,8 @@ export default function MapPage() {
   return (
     <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]">
       <div className="panel min-w-0 p-4">
-        <h2 className="text-3xl font-semibold">Global map</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">Weather layers, radar, satellite, and official cyclone positions share one canvas.</p>
+        <h2 className="text-3xl font-semibold">{location?.name ? `${location.name} weather radar` : "Weather radar"}</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">Radar, satellite, and official cyclone positions for the selected location.</p>
         <div className="mt-4">
           <UnifiedMapLoader locations={locations} selected={location} onSelect={setLocationId} cyclones={cyclones} />
         </div>

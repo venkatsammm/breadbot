@@ -72,15 +72,15 @@ export default function ResearchPage() {
       <div className="panel grid gap-4 p-5 md:grid-cols-5">
         <label className="text-sm">
           Start
-          <input value={start} onChange={(e) => setStart(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2" />
+          <input value={start} onChange={(e) => setStart(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2" />
         </label>
         <label className="text-sm">
           End
-          <input value={end} onChange={(e) => setEnd(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2" />
+          <input value={end} onChange={(e) => setEnd(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2" />
         </label>
         <label className="text-sm">
           Rain threshold mm
-          <input type="number" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2" />
+          <input type="number" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2" />
         </label>
         <div className="text-sm">
           Location
@@ -112,9 +112,9 @@ export default function ResearchPage() {
             <div className="h-72">
               <ResponsiveContainer>
                 <BarChart data={chart}>
-                  <CartesianGrid stroke="#24415f" />
-                  <XAxis dataKey="model" stroke="#93a8c0" />
-                  <YAxis stroke="#93a8c0" />
+                  <CartesianGrid stroke="#e2e8f0" />
+                  <XAxis dataKey="model" stroke="#6b7280" />
+                  <YAxis stroke="#6b7280" />
                   <Tooltip />
                   <Bar dataKey="brier" fill="#e0a14a" />
                 </BarChart>

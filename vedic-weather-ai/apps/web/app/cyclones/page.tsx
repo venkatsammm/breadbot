@@ -84,7 +84,7 @@ export default function CyclonesPage() {
               <li key={event.id}>
                 <button
                   onClick={() => setSelected(event)}
-                  className={`w-full rounded-lg px-3 py-3 text-left text-sm ${selected?.id === event.id ? "bg-[#17304c]" : "bg-[#10243a]"}`}
+                  className={`w-full rounded-lg px-3 py-3 text-left text-sm ${selected?.id === event.id ? "bg-[#fff4ee]" : "bg-[#f3f6fa]"}`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-medium">{event.name}</span>
