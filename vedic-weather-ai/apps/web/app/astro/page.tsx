@@ -166,7 +166,7 @@ export default function AstroPage() {
               </ul>
             </>
           ) : (
-            <p className="mt-2 text-sm text-[var(--muted)]">Transit samples are calculated from Swiss Ephemeris.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">Transit samples are calculated from the astronomy engine.</p>
           )}
         </div>
       </div>
