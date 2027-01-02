@@ -18,7 +18,7 @@ import {
   satelliteLayers,
   searchCyclones,
 } from "@/lib/server/catalog";
-import { predictCombined, runExperiment } from "@/lib/server/research";
+import { modelRegistry, predictCombined, runExperiment } from "@/lib/server/research";
 import { buildTimeline, radarFrames } from "@/lib/server/timeline";
 import {
   authenticate,
@@ -269,7 +269,7 @@ async function handle(request: NextRequest, path: string[]) {
     const start = body.start_date || "2022-01-01";
     const end = body.end_date || "2024-12-31";
     if (daysBetween(start, end) > 1200) return fail("Research window cannot exceed 1200 days", 400);
-    const result = await runExperiment(location, start, end, Number(body.rain_threshold_mm || 2.5));
+    const result = await runExperiment(location, start, end, Number(body.rain_threshold_mm || 0.1));
     const record = { experiment_id: result.experiment_id, created_at: new Date().toISOString(), result };
     saveExperiment(record);
     return json(result);
@@ -309,8 +309,9 @@ async function handle(request: NextRequest, path: string[]) {
       issued_at_utc: now,
       valid_from: prediction.date,
       prediction,
-      model_version: "0.3.0",
-      sources: [prediction.weather_source.provider, "Astronomy Engine", "Combined weather and astro model"],
+      model_version: prediction.model_version,
+      evidence_status: prediction.evidence_status,
+      sources: [prediction.weather_source.provider, "Astronomy Engine", prediction.model],
     };
     savePrediction(payload);
     return json(payload);
@@ -318,6 +319,31 @@ async function handle(request: NextRequest, path: string[]) {
 
   if (request.method === "GET" && route === "v1/predictions") {
     return json({ predictions: listPredictions() });
+  }
+
+  if (request.method === "POST" && route === "v1/forecast/rainfall") {
+    const body = await readBody(request);
+    const location = resolveLocation(body.location_id, body.latitude, body.longitude);
+    const prediction = await predictCombined(location, body.datetime || url.searchParams.get("datetime"));
+    return json({
+      location_id: location.id,
+      issue_time: prediction.issue_time,
+      valid_window: prediction.valid_window,
+      target: prediction.target,
+      probability: prediction.probability,
+      expected_amount_mm: prediction.expected_amount_mm,
+      uncertainty: prediction.uncertainty,
+      evidence_status: prediction.evidence_status,
+      model_version: prediction.model_version,
+      data_quality: prediction.data_quality,
+      astro_research_signal: prediction.astro_research_signal,
+      summary: prediction.summary,
+    });
+  }
+
+  if (request.method === "GET" && route === "v1/model-registry") {
+    const location = queryLocation(url);
+    return json(await modelRegistry(location));
   }
 
   if (request.method === "POST" && (route === "v1/ai/chat" || route === "v1/ai/analyze")) {
