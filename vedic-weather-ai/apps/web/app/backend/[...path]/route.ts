@@ -19,6 +19,7 @@ import {
   searchCyclones,
 } from "@/lib/server/catalog";
 import { modelRegistry, predictCombined, runExperiment } from "@/lib/server/research";
+import { yearOutlook } from "@/lib/server/seasonal";
 import { buildTimeline, radarFrames } from "@/lib/server/timeline";
 import {
   authenticate,
@@ -339,6 +340,11 @@ async function handle(request: NextRequest, path: string[]) {
       astro_research_signal: prediction.astro_research_signal,
       summary: prediction.summary,
     });
+  }
+
+  if (request.method === "GET" && route === "v1/forecast/year") {
+    const location = queryLocation(url);
+    return json(await yearOutlook(location));
   }
 
   if (request.method === "GET" && route === "v1/model-registry") {
