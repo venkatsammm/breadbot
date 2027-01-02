@@ -11,6 +11,7 @@ const NAV = [
   { href: "/", label: "Today" },
   { href: "/weather", label: "Hourly" },
   { href: "/forecast", label: "10-day" },
+  { href: "/year", label: "Year" },
   { href: "/map", label: "Radar" },
   { href: "/predictions", label: "Prediction" },
   { href: "/rainfall", label: "Rainfall" },
