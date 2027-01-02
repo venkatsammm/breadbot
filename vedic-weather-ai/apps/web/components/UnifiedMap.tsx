@@ -71,7 +71,7 @@ export function UnifiedMap({
             key={key}
             type="button"
             onClick={() => toggle(key as keyof Layers)}
-            className={`rounded-lg px-3 py-2 text-xs ${layers[key as keyof Layers] ? "bg-[#17304c]" : "bg-[#10243a] text-[var(--muted)]"}`}
+            className={`rounded-lg px-3 py-2 text-xs ${layers[key as keyof Layers] ? "bg-[#fff4ee]" : "bg-[#f3f6fa] text-[var(--muted)]"}`}
             aria-pressed={layers[key as keyof Layers]}
           >
             {label}

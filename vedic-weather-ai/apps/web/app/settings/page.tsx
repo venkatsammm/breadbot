@@ -80,7 +80,7 @@ export default function SettingsPage() {
           <select
             value={settings.ayanamsha}
             onChange={(event) => setSettings({ ...settings, ayanamsha: event.target.value })}
-            className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
           >
             <option value="lahiri">Lahiri</option>
             <option value="raman">Raman</option>
@@ -92,7 +92,7 @@ export default function SettingsPage() {
           <select
             value={settings.default_location}
             onChange={(event) => setSettings({ ...settings, default_location: event.target.value })}
-            className="mt-1 w-full rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
           >
             {locations.map((item) => (
               <option key={item.id} value={item.id}>
@@ -110,10 +110,10 @@ export default function SettingsPage() {
           <p className="text-sm">Signed in as {session.user.email} · {session.user.role}</p>
         ) : null}
         <div className="grid gap-3 md:grid-cols-3">
-          <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email" className="rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2 text-sm" />
-          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password, 8+ characters" className="rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2 text-sm" />
+          <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email" className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm" />
+          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password, 8+ characters" className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm" />
           <div className="flex gap-2">
-            <button type="button" onClick={() => authenticate("register")} className="rounded-lg bg-[#17304c] px-3 py-2 text-sm">Register</button>
+            <button type="button" onClick={() => authenticate("register")} className="rounded-lg bg-[#fff4ee] px-3 py-2 text-sm">Register</button>
             <button type="button" onClick={() => authenticate("login")} className="rounded-lg bg-[var(--weather)] px-3 py-2 text-sm text-[#06201f]">Sign in</button>
           </div>
         </div>

@@ -59,7 +59,7 @@ export default function AssistantPage() {
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           rows={3}
-          className="w-full rounded-lg border border-[var(--line)] bg-[#0e1b2d] px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm"
         />
         <div className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((item) => (
@@ -67,7 +67,7 @@ export default function AssistantPage() {
               key={item}
               type="button"
               onClick={() => setQuestion(item)}
-              className="rounded-lg bg-[#10243a] px-3 py-2 text-xs text-[var(--muted)]"
+              className="rounded-lg bg-[#f3f6fa] px-3 py-2 text-xs text-[var(--muted)]"
             >
               {item}
             </button>

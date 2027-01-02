@@ -58,11 +58,11 @@ export default function RainfallPage() {
         <div className="h-80">
           <ResponsiveContainer>
             <BarChart data={series.filter((_, index) => index % 3 === 0)}>
-              <CartesianGrid stroke="#24415f" />
+              <CartesianGrid stroke="#e2e8f0" />
               <XAxis dataKey="day" hide />
-              <YAxis stroke="#93a8c0" />
+              <YAxis stroke="#6b7280" />
               <Tooltip />
-              <Bar dataKey="precipitation" fill="#3ec7c2" />
+              <Bar dataKey="precipitation" fill="#f05514" />
             </BarChart>
           </ResponsiveContainer>
         </div>

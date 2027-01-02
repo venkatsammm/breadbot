@@ -57,7 +57,7 @@ export default function AnalysisPage() {
             <button
               key={item.id}
               onClick={() => setVariable(item.id)}
-              className={`rounded-lg px-3 py-2 text-sm ${variable === item.id ? "bg-[#17304c]" : "bg-[#10243a] text-[var(--muted)]"}`}
+              className={`rounded-lg px-3 py-2 text-sm ${variable === item.id ? "bg-[#fff4ee]" : "bg-[#f3f6fa] text-[var(--muted)]"}`}
             >
               {item.label}
             </button>
@@ -75,11 +75,11 @@ export default function AnalysisPage() {
         <div className="h-80">
           <ResponsiveContainer>
             <LineChart data={chart}>
-              <CartesianGrid stroke="#24415f" />
+              <CartesianGrid stroke="#e2e8f0" />
               <XAxis dataKey="date" hide />
-              <YAxis stroke="#93a8c0" domain={["auto", "auto"]} />
+              <YAxis stroke="#6b7280" domain={["auto", "auto"]} />
               <Tooltip />
-              <Line type="monotone" dataKey="value" stroke="#3ec7c2" dot={false} />
+              <Line type="monotone" dataKey="value" stroke="#f05514" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

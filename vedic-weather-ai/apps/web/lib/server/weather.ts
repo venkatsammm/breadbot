@@ -34,6 +34,17 @@ async function getJson(url: string, params?: Record<string, string>) {
   return response.json();
 }
 
+function localDay(stamp: string, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(stamp));
+  const value = (type: string) => parts.find((part) => part.type === type)?.value || "01";
+  return `${value("year")}-${value("month")}-${value("day")}`;
+}
+
 function metnoForecast(latitude: number, longitude: number, timezone: string, data: Json) {
   const properties = asRecord(data.properties);
   const series = (properties.timeseries as Array<Json>) || [];
@@ -44,7 +55,7 @@ function metnoForecast(latitude: number, longitude: number, timezone: string, da
   const hourly: Record<string, Array<string | number | null>> = {
     time: [], temperature_2m: [], precipitation: [], wind_speed_10m: [], relative_humidity_2m: [], pressure_msl: [], cloud_cover: [],
   };
-  const dailyMap: Record<string, { temp: number[]; precip: number[]; humidity: number[]; pressure: number[]; wind: number[] }> = {};
+  const dailyMap: Record<string, { temp: number[]; precip: number[]; humidity: number[]; pressure: number[]; wind: number[]; cloud: number[] }> = {};
   for (const point of series) {
     const pointData = asRecord(point.data);
     const details = asRecord(asRecord(pointData.instant).details);
@@ -58,16 +69,17 @@ function metnoForecast(latitude: number, longitude: number, timezone: string, da
     hourly.cloud_cover.push((details.cloud_area_fraction as number | null) ?? null);
     const wind = details.wind_speed == null ? null : Math.round(Number(details.wind_speed) * 36) / 10;
     hourly.wind_speed_10m.push(wind);
-    const day = stamp.slice(0, 10);
-    const bucket = dailyMap[day] || { temp: [], precip: [], humidity: [], pressure: [], wind: [] };
+    const day = localDay(stamp, timezone);
+    const bucket = dailyMap[day] || { temp: [], precip: [], humidity: [], pressure: [], wind: [], cloud: [] };
     if (details.air_temperature != null) bucket.temp.push(Number(details.air_temperature));
     if (nextHour.precipitation_amount != null) bucket.precip.push(Number(nextHour.precipitation_amount));
     if (details.relative_humidity != null) bucket.humidity.push(Number(details.relative_humidity));
     if (details.air_pressure_at_sea_level != null) bucket.pressure.push(Number(details.air_pressure_at_sea_level));
     if (wind != null) bucket.wind.push(wind);
+    if (details.cloud_area_fraction != null) bucket.cloud.push(Number(details.cloud_area_fraction));
     dailyMap[day] = bucket;
   }
-  const days = Object.keys(dailyMap).sort().slice(0, 7);
+  const days = Object.keys(dailyMap).sort().slice(0, 10);
   return {
     location: { latitude, longitude, timezone },
     current: {
@@ -92,7 +104,7 @@ function metnoForecast(latitude: number, longitude: number, timezone: string, da
       relative_humidity_2m_mean: days.map((day) => (dailyMap[day].humidity.length ? dailyMap[day].humidity.reduce((a, b) => a + b, 0) / dailyMap[day].humidity.length : null)),
       pressure_msl_mean: days.map((day) => (dailyMap[day].pressure.length ? dailyMap[day].pressure.reduce((a, b) => a + b, 0) / dailyMap[day].pressure.length : null)),
       wind_speed_10m_max: days.map((day) => (dailyMap[day].wind.length ? Math.max(...dailyMap[day].wind) : null)),
-      cloud_cover_mean: days.map(() => null),
+      cloud_cover_mean: days.map((day) => (dailyMap[day].cloud.length ? Math.round(dailyMap[day].cloud.reduce((a, b) => a + b, 0) / dailyMap[day].cloud.length) : null)),
     },
     source: source("MET Norway", "locationforecast-2.0", { updated_at: asRecord(asRecord(data.properties).meta).updated_at }),
     disclaimer: "Operational forecast values come from meteorological models, not astrological rules.",
@@ -119,7 +131,7 @@ export async function fetchForecast(location: Location, pastDays = 0) {
       current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,weather_code",
       hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility",
       daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,precipitation_probability_max,relative_humidity_2m_mean,pressure_msl_mean,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean",
-      forecast_days: "7",
+      forecast_days: "10",
       past_days: String(pastDays),
       timezone: location.timezone,
     });
@@ -142,7 +154,7 @@ export async function fetchForecast(location: Location, pastDays = 0) {
         current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,weather_code",
         hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility",
         daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,precipitation_probability_max,relative_humidity_2m_mean,pressure_msl_mean,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean",
-        forecast_days: "7",
+        forecast_days: "10",
         past_days: String(pastDays),
         timezone: location.timezone,
       });

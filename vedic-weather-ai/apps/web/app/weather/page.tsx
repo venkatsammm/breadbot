@@ -7,7 +7,7 @@ import { useLocationState } from "@/components/LocationContext";
 import { PredictionLoader } from "@/components/PredictionLoader";
 import { ForecastTimeline } from "@/components/ForecastTimeline";
 import { ErrorBox, Loading, Metric } from "@/components/Status";
-import { formatRain, formatTemp, formatWind } from "@/lib/units";
+import { formatLocal, formatRain, formatTemp, formatWind } from "@/lib/units";
 
 type Timeline = {
   selected_utc: string;
@@ -56,9 +56,9 @@ export default function WeatherPage() {
   return (
     <div className="grid min-w-0 gap-5">
       <div>
-        <h2 className="text-3xl font-semibold">Live weather · {location?.name}</h2>
+        <h2 className="text-3xl font-semibold">Hourly weather · {location?.name}</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Source {data.weather.source.provider}. Selected {data.selected_utc}.
+          Source {data.weather.source.provider}. Selected {formatLocal(data.selected_utc, location?.timezone || "UTC")}.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-4">
@@ -74,12 +74,12 @@ export default function WeatherPage() {
         <div className="h-72">
           <ResponsiveContainer>
             <LineChart data={chart}>
-              <CartesianGrid stroke="#24415f" />
-              <XAxis dataKey="time" stroke="#93a8c0" />
-              <YAxis stroke="#93a8c0" />
+              <CartesianGrid stroke="#e2e8f0" />
+              <XAxis dataKey="time" stroke="#6b7280" />
+              <YAxis stroke="#6b7280" />
               <Tooltip />
-              <Line type="monotone" dataKey="temperature" stroke="#3ec7c2" dot={false} />
-              <Line type="monotone" dataKey="precipitation" stroke="#7aa2ff" dot={false} />
+              <Line type="monotone" dataKey="temperature" stroke="#f05514" dot={false} />
+              <Line type="monotone" dataKey="precipitation" stroke="#2563eb" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
